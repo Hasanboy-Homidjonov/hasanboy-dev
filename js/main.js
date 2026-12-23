@@ -2000,16 +2000,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const depth = Math.random(); // 0 = far, 1 = close
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -18 - Math.random() * 45,
-        r: 4.2 + depth * 6.2,
+        y: randomY ? Math.random() * height : -14 - Math.random() * 40,
+        r: 2.8 + depth * 3.6,
         speedY: 0.34 + depth * 0.78,
         driftAmp: 0.24 + depth * 0.52,
         driftFreq: 0.007 + Math.random() * 0.011,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.28 + depth * 0.52,
+        opacity: 0.62 + depth * 0.38,
         rot: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.015,
-        tint: Math.random() > 0.7 ? 'rgba(224, 242, 254,' : 'rgba(255, 255, 255,'
+        tint: 'rgba(255, 255, 255,'
       };
     }
 
@@ -2036,7 +2036,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.strokeStyle = color;
-      ctx.lineWidth = Math.max(0.85, r * 0.13);
+      ctx.lineWidth = Math.max(0.7, r * 0.14);
       ctx.lineCap = 'round';
       ctx.beginPath();
 
