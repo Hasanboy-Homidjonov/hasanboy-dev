@@ -1991,27 +1991,25 @@ document.addEventListener('DOMContentLoaded', () => {
     let windPhase = 0;
 
     function flakeCountForViewport() {
-      if (width < 640) return 22;
-      if (width < 1024) return 36;
-      return 48;
+      if (width < 640) return 18;
+      if (width < 1024) return 28;
+      return 40;
     }
 
     function createFlake(randomY = true) {
       const depth = Math.random(); // 0 = far, 1 = close
-      const isCrystal = depth > 0.8 && Math.random() > 0.5;
       return {
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -12 - Math.random() * 40,
-        r: isCrystal ? 2.2 + depth * 1.8 : 0.9 + depth * 1.9,
-        speedY: 0.35 + depth * 0.82,
-        driftAmp: 0.22 + depth * 0.5,
-        driftFreq: 0.008 + Math.random() * 0.012,
+        y: randomY ? Math.random() * height : -18 - Math.random() * 45,
+        r: 4.2 + depth * 6.2,
+        speedY: 0.34 + depth * 0.78,
+        driftAmp: 0.24 + depth * 0.52,
+        driftFreq: 0.007 + Math.random() * 0.011,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.22 + depth * 0.46,
-        isCrystal,
+        opacity: 0.28 + depth * 0.52,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.016,
-        tint: Math.random() > 0.88 ? 'rgba(224, 242, 254,' : 'rgba(255, 255, 255,'
+        rotSpeed: (Math.random() - 0.5) * 0.015,
+        tint: Math.random() > 0.7 ? 'rgba(224, 242, 254,' : 'rgba(255, 255, 255,'
       };
     }
 
@@ -2033,19 +2031,33 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    function drawCrystal(x, y, r, rot, color) {
+    function drawSnowflake(x, y, r, rot, color) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.strokeStyle = color;
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = Math.max(0.85, r * 0.13);
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      for (let i = 0; i < 3; i++) {
-        const angle = (i * Math.PI) / 3;
-        const dx = Math.cos(angle) * r;
-        const dy = Math.sin(angle) * r;
-        ctx.moveTo(-dx, -dy);
-        ctx.lineTo(dx, dy);
+
+      const branchPos = r * 0.58;
+      const branchLen = r * 0.34;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cosA = Math.cos(a);
+        const sinA = Math.sin(a);
+
+        // Main crystal arm
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cosA * r, sinA * r);
+
+        // Twin chevron side-branches on each arm
+        const bx = cosA * branchPos;
+        const by = sinA * branchPos;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.62) * branchLen, by + Math.sin(a + 0.62) * branchLen);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.62) * branchLen, by + Math.sin(a - 0.62) * branchLen);
       }
       ctx.stroke();
       ctx.restore();
@@ -2059,7 +2071,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.clearRect(0, 0, width, height);
       windPhase += 0.006;
-      const globalBreeze = Math.sin(windPhase) * 0.28;
+      const globalBreeze = Math.sin(windPhase) * 0.26;
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
@@ -2072,27 +2084,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const dy = f.y - mouseY;
         const distSq = dx * dx + dy * dy;
         if (distSq < 9000 && distSq > 1) {
-          const push = (1 - Math.sqrt(distSq) / 95) * 1.15;
-          f.x += (dx / Math.sqrt(distSq)) * push;
+          const dist = Math.sqrt(distSq);
+          const push = (1 - dist / 95) * 1.15;
+          f.x += (dx / dist) * push;
         }
 
-        if (f.y > height + 14) {
+        if (f.y > height + 20) {
           flakes[i] = createFlake(false);
           continue;
         }
-        if (f.x > width + 14) f.x = -10;
-        if (f.x < -14) f.x = width + 10;
+        if (f.x > width + 20) f.x = -16;
+        if (f.x < -20) f.x = width + 16;
 
         const color = `${f.tint}${f.opacity.toFixed(2)})`;
-        if (f.isCrystal) {
-          f.rot += f.rotSpeed;
-          drawCrystal(f.x, f.y, f.r, f.rot, color);
-        } else {
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        f.rot += f.rotSpeed;
+        drawSnowflake(f.x, f.y, f.r, f.rot, color);
       }
 
       rafId = requestAnimationFrame(renderFrame);
