@@ -186,7 +186,7 @@ def get_new_year_countdown() -> tuple[str, str]:
 # ============================================================
 def main_menu_kb(user_id: int) -> ReplyKeyboardMarkup:
     rows = [
-        [KeyboardButton(text="🎁 Taklif / Buyurtma yuborish")],
+        [KeyboardButton(text="🚀 Taklif / Buyurtma yuborish")],
         [
             KeyboardButton(text="📞 Bog'lanish (Raqam / Email)"),
             KeyboardButton(text="💬 Hasanboyga yozish"),
@@ -248,7 +248,7 @@ def portfolio_links_kb() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="📢 Kanal (@hasanboy_dev)", url=CHANNEL_URL),
             ],
             [InlineKeyboardButton(text="📁 FileMaster Bot (Bepul OCR/PDF)", url="https://t.me/zip_pdf_docx_bot")],
-            [InlineKeyboardButton(text="📝 Hozir buyurtma / taklif yuborish", callback_data="start_order_flow")],
+            [InlineKeyboardButton(text="🚀 Hozir buyurtma / taklif yuborish", callback_data="start_order_flow")],
         ]
     )
 
@@ -579,7 +579,7 @@ async def show_portfolio(message: Message) -> None:
 # ORDER / PROPOSAL SUBMISSION FLOW
 # ============================================================
 @router.message(Command("order"))
-@router.message(F.text.in_({"📝 Taklif / Buyurtma yuborish", "🎁 Taklif / Buyurtma yuborish"}))
+@router.message(F.text.in_({"📝 Taklif / Buyurtma yuborish", "🎁 Taklif / Buyurtma yuborish", "🚀 Taklif / Buyurtma yuborish"}))
 async def start_order_cmd(message: Message, state: FSMContext) -> None:
     db.upsert_user(message.from_user.id, message.from_user.full_name, message.from_user.username)
     await state.clear()
@@ -1637,7 +1637,7 @@ async def fallback_user_message(message: Message, state: FSMContext) -> None:
 USER_COMMANDS = [
     BotCommand(command="start", description="🎄 Bosh sahifa & Menyu"),
     BotCommand(command="newyear", description="❄️ Yangi Yil 2027 & Aksiya"),
-    BotCommand(command="order", description="🎁 Taklif / Buyurtma yuborish"),
+    BotCommand(command="order", description="🚀 Taklif / Buyurtma yuborish"),
     BotCommand(command="contact", description="📞 Bog'lanish (Raqam / Email)"),
     BotCommand(command="my", description="📬 Mening murojaatlarim"),
     BotCommand(command="portfolio", description="🌐 Portfolio & Loyihalar"),
