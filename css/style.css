@@ -6288,3 +6288,66 @@ body::before {
 .logo-tag:hover .santa-hat-svg {
   transform: rotate(-6deg) translateY(-2px) scale(1.1);
 }
+
+/* Muzlagan logo matni + suv tushib muzlagan sumalaklar (icicles) */
+.logo-avatar-santa .nav-logo-img {
+  border-color: #bae6fd;
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.72), 0 0 22px rgba(224, 242, 254, 0.35);
+}
+
+.logo-text-frozen {
+  position: relative;
+  display: inline-block;
+  line-height: 1.15;
+  padding-bottom: 2px;
+}
+
+.logo-frozen-label {
+  display: inline-block;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #f0f9ff 34%,
+    #bae6fd 64%,
+    #7dd3fc 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 7px rgba(125, 211, 252, 0.65)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
+  position: relative;
+  z-index: 2;
+}
+
+.logo-icicles-svg {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -14px;
+  width: calc(100% - 4px);
+  height: 17px;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 2px 5px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
+  animation: iceGleam 3.6s ease-in-out infinite;
+}
+
+@keyframes iceGleam {
+  0%, 100% {
+    opacity: 0.88;
+    filter: drop-shadow(0 2px 5px rgba(56, 189, 248, 0.55)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.4));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 2px 9px rgba(125, 211, 252, 0.92)) drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+  }
+}
+
+.logo:hover .logo-frozen-label,
+.logo-tag:hover .logo-frozen-label {
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 40%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 11px rgba(125, 211, 252, 0.95));
+}
