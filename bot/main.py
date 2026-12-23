@@ -213,10 +213,7 @@ def main_menu_kb(user_id: int) -> ReplyKeyboardMarkup:
     # Oddiy foydalanuvchilar (mijozlar) uchun to'liq menyu
     rows = [
         [KeyboardButton(text="🚀 Taklif / Buyurtma yuborish")],
-        [
-            KeyboardButton(text="📞 Bog'lanish (Raqam / Email)"),
-            KeyboardButton(text="💬 Hasanboyga yozish"),
-        ],
+        [KeyboardButton(text="📞 Bog'lanish (Raqam / Email)")],
         [
             KeyboardButton(text="📬 Mening murojaatlarim"),
             KeyboardButton(text="🌐 Portfolio & Kanal"),
