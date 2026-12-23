@@ -1371,6 +1371,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="modal-tech-pills">
               <span class="modal-pill pill-blue">React 19 &amp; Next.js 15</span>
               <span class="modal-pill pill-blue">TypeScript &amp; Vite</span>
+              <span class="modal-pill pill-green">Node.js &amp; Express</span>
               <span class="modal-pill pill-blue">Tailwind CSS &amp; UI/UX</span>
               <span class="modal-pill pill-blue">JavaScript (ES6+)</span>
               <span class="modal-pill pill-green">Python (FastAPI &amp; Aiogram)</span>
@@ -1784,11 +1785,11 @@ document.addEventListener('DOMContentLoaded', () => {
               <small>React, TypeScript, JS, Python, MySQL</small>
             </div>
             <div class="cv-stat-box">
-              <strong>36+ Jonli Veb Loyiha</strong>
+              <strong>20+ Jonli Veb Loyiha</strong>
               <small>Netlify, Render Cloud &amp; Base44</small>
             </div>
             <div class="cv-stat-box">
-              <strong>10+ Telegram Bot &amp; AI</strong>
+              <strong>15+ Telegram Bot &amp; AI</strong>
               <small>FileMaster OCR, SmartHR AI, 24/7 VPS</small>
             </div>
             <div class="cv-stat-box">
