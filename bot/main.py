@@ -463,8 +463,9 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
         f"• Hamkorlik, reklama yoki ish taklifi yuborish\n"
         f"• Telefon, Telegram yoki Email qoldirib bog'lanish\n"
         f"• Murojaat holatini kuzatish va tezkor javob olish</blockquote>\n\n"
-        f"🌐 <b>Portfolio:</b> <a href=\"{PORTFOLIO_URL}\">Havola ↗</a>\n"
-        f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">@hasanboy_dev</a>  •  👤 @{OWNER_USERNAME}\n\n"
+        f"🌐 <b>Portfolio:</b> <a href=\"{PORTFOLIO_URL}\">Havola</a>\n"
+        f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">@hasanboy_dev</a>\n"
+        f"👤 <b>Aloqa:</b> @{OWNER_USERNAME}\n\n"
         f"❄️ <i>Bayramona kayfiyat bilan kerakli bo'limni tanlang:</i>"
     )
 
@@ -1671,8 +1672,9 @@ async def configure_bot_profile(bot: Bot) -> None:
         "• Yangi yil bayram aksiyasi va bepul konsultatsiya olish\n"
         "• Hamkorlik, reklama yoki ish taklifi yuborish\n"
         "• Hasanboy bilan ikki tomonlama tezkor aloqa qilish mumkin\n\n"
-        f"🌐 Portfolio: {PORTFOLIO_URL}\n"
-        f"📢 Kanal: @hasanboy_dev  •  👤 @{OWNER_USERNAME}"
+        f"🌐 Portfolio: hasanboy-dev.onrender.com\n"
+        f"📢 Kanal: @hasanboy_dev\n"
+        f"👤 Aloqa: @{OWNER_USERNAME}"
     )
 
     try:
