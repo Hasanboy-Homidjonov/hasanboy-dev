@@ -327,12 +327,12 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div class="contact-methods-grid">
-            <a href="https://t.me/qoshiqlar_saqla_bot?start=contact" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
+            <a href="https://t.me/hasanboy_dev_bot?start=contact" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
               <div class="contact-method-left">
                 <span class="contact-method-icon tg-sticker tg-anim-bot">🤖</span>
                 <div class="contact-method-text">
                   <strong>Rasmiy Bot (Admin Panel &amp; Buyurtmalar)</strong>
-                  <small>@qoshiqlar_saqla_bot • 24/7 Faol</small>
+                  <small>@hasanboy_dev_bot • 24/7 Faol</small>
                 </div>
               </div>
               <span class="contact-method-arrow">↗</span>
@@ -379,19 +379,19 @@ document.addEventListener('DOMContentLoaded', () => {
       tgModalDynamicBody.innerHTML = `
         <div class="contact-methods-grid">
           <!-- 1. RASMIY BOT ORQALI TAKLIF / BUYURTMA -->
-          <a href="https://t.me/qoshiqlar_saqla_bot?start=order_web" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
+          <a href="https://t.me/hasanboy_dev_bot?start=order_web" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
             <div class="contact-method-left">
               <span class="contact-method-icon tg-sticker tg-anim-bot">🤖</span>
               <div class="contact-method-text">
                 <strong>Bot orqali taklif / buyurtma yuborish</strong>
-                <small>@qoshiqlar_saqla_bot • Darhol Hasanboyga yetkaziladi</small>
+                <small>@hasanboy_dev_bot • Darhol Hasanboyga yetkaziladi</small>
               </div>
             </div>
             <span class="contact-method-arrow">↗</span>
           </a>
 
           <!-- 2. BOT ORQALI RAQAM / TELEGRAM / EMAIL QOLDIRISH -->
-          <a href="https://t.me/qoshiqlar_saqla_bot?start=contact" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-phone">
+          <a href="https://t.me/hasanboy_dev_bot?start=contact" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-phone">
             <div class="contact-method-left">
               <span class="contact-method-icon tg-sticker tg-anim-zap">📞</span>
               <div class="contact-method-text">
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </a>
 
           <!-- 3. HAMKORLIK VA REKLAMA TAKLIFI -->
-          <a href="https://t.me/qoshiqlar_saqla_bot?start=collab" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-email">
+          <a href="https://t.me/hasanboy_dev_bot?start=collab" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-email">
             <div class="contact-method-left">
               <span class="contact-method-icon tg-sticker tg-anim-chart">📢</span>
               <div class="contact-method-text">
@@ -1433,8 +1433,8 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `,
         primaryBtn: {
-          text: "Bot orqali bog'lanish (@qoshiqlar_saqla_bot)",
-          url: "https://t.me/qoshiqlar_saqla_bot?start=contact"
+          text: "Bot orqali bog'lanish (@hasanboy_dev_bot)",
+          url: "https://t.me/hasanboy_dev_bot?start=contact"
         }
       });
     });

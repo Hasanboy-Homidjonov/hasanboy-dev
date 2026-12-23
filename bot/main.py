@@ -1388,7 +1388,7 @@ async def main() -> None:
     await configure_bot_profile(bot)
     await start_health_server()
 
-    logger.info("Hasanboy | Dev Official Bot (@qoshiqlar_saqla_bot) ishga tushdi! Owner ID: %s", OWNER_ID)
+    logger.info("Hasanboy | Dev Official Bot (@hasanboy_dev_bot) ishga tushdi! Owner ID: %s", OWNER_ID)
     await dp.start_polling(bot)
 
 
