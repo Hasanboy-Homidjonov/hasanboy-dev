@@ -6260,7 +6260,11 @@ body::before {
   }
 }
 
-/* Logo ustidagi Qorbobo shapkasi (Santa Hat) */
+/* Logo ustidagi Qorbobo shapkasi + Premium Muzlagan Logo */
+.logo-winter-tag {
+  gap: 10px;
+}
+
 .logo-avatar-santa {
   position: relative;
   display: inline-flex;
@@ -6270,84 +6274,111 @@ body::before {
   overflow: visible;
 }
 
+.logo-avatar-santa .nav-logo-img {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid rgba(224, 242, 254, 0.85);
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.65), 0 0 22px rgba(255, 255, 255, 0.2);
+}
+
 .santa-hat-svg {
   position: absolute;
-  top: -13px;
+  top: -15px;
   left: -5px;
-  width: 28px;
-  height: 21px;
+  width: 32px;
+  height: 26px;
   transform: rotate(-16deg);
   transform-origin: 45% 85%;
   pointer-events: none;
-  z-index: 3;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+  z-index: 4;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .logo:hover .santa-hat-svg,
 .logo-tag:hover .santa-hat-svg {
-  transform: rotate(-6deg) translateY(-2px) scale(1.1);
-}
-
-/* Muzlagan logo matni + suv tushib muzlagan sumalaklar (icicles) */
-.logo-avatar-santa .nav-logo-img {
-  border-color: #bae6fd;
-  box-shadow: 0 0 12px rgba(125, 211, 252, 0.72), 0 0 22px rgba(224, 242, 254, 0.35);
+  transform: rotate(-6deg) translateY(-2px) scale(1.08);
 }
 
 .logo-text-frozen {
   position: relative;
   display: inline-block;
   line-height: 1.15;
-  padding-bottom: 2px;
+  padding: 2px 2px 3px;
+}
+
+.logo-frost-spark {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 0.68rem;
+  color: #e0f2fe;
+  text-shadow: 0 0 8px #ffffff, 0 0 14px #38bdf8;
+  pointer-events: none;
+  animation: frostSparkle 2.8s ease-in-out infinite;
+}
+
+@keyframes frostSparkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(22deg); }
 }
 
 .logo-frozen-label {
-  display: inline-block;
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #f0f9ff 34%,
-    #bae6fd 64%,
-    #7dd3fc 100%
-  );
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 10px rgba(125, 211, 252, 0.45);
+}
+
+.logo-bracket {
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+}
+
+.logo-name-ice {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 52%, #bae6fd 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 7px rgba(125, 211, 252, 0.65)) drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35));
-  position: relative;
-  z-index: 2;
+}
+
+.logo-dev-ice {
+  background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 65%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .logo-icicles-svg {
   position: absolute;
-  left: 2px;
-  right: 2px;
-  bottom: -14px;
-  width: calc(100% - 4px);
-  height: 17px;
+  left: 0;
+  bottom: -11px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 156 / 18;
   pointer-events: none;
   z-index: 1;
-  filter: drop-shadow(0 2px 5px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
-  animation: iceGleam 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 2px 4px rgba(56, 189, 248, 0.6)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+  animation: iceGleam 3.4s ease-in-out infinite;
 }
 
 @keyframes iceGleam {
   0%, 100% {
-    opacity: 0.88;
-    filter: drop-shadow(0 2px 5px rgba(56, 189, 248, 0.55)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.4));
+    opacity: 0.85;
+    filter: drop-shadow(0 2px 4px rgba(56, 189, 248, 0.5)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.4));
   }
   50% {
     opacity: 1;
-    filter: drop-shadow(0 2px 9px rgba(125, 211, 252, 0.92)) drop-shadow(0 0 7px rgba(255, 255, 255, 0.8));
+    filter: drop-shadow(0 2px 8px rgba(125, 211, 252, 0.9)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
   }
 }
 
 .logo:hover .logo-frozen-label,
 .logo-tag:hover .logo-frozen-label {
-  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 40%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: drop-shadow(0 0 11px rgba(125, 211, 252, 0.95));
+  text-shadow: 0 0 16px rgba(125, 211, 252, 0.85);
 }
