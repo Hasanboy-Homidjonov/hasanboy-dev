@@ -45,7 +45,7 @@ OWNER_ID = int(os.getenv("OWNER_ID", "7034211289"))
 OWNER_USERNAME = os.getenv("OWNER_USERNAME", "KhomidjonovH").lstrip("@")
 PORTFOLIO_URL = os.getenv("PORTFOLIO_URL", "https://hasanboy-dev.onrender.com")
 CHANNEL_NAME = os.getenv("CHANNEL_NAME", "Hasanboy | Dev")
-CHANNEL_URL = os.getenv("CHANNEL_URL", "https://t.me/KhomidjonovH")
+CHANNEL_URL = os.getenv("CHANNEL_URL", "https://t.me/hasanboy_dev")
 PROFILE_PHOTO_PATH = BASE_DIR.parent / "images" / "hasanboy-pro.jpg"
 
 if not BOT_TOKEN:
@@ -211,7 +211,7 @@ def portfolio_links_kb() -> InlineKeyboardMarkup:
             [InlineKeyboardButton(text="🌐 Rasmiy Portfolio Sayt", url=PORTFOLIO_URL)],
             [
                 InlineKeyboardButton(text="🐙 GitHub (66+ Repo)", url="https://github.com/Hasanboy-Homidjonov"),
-                InlineKeyboardButton(text="📢 Hasanboy | Dev", url=CHANNEL_URL),
+                InlineKeyboardButton(text="📢 Kanal (@hasanboy_dev)", url=CHANNEL_URL),
             ],
             [InlineKeyboardButton(text="📁 FileMaster Bot (Bepul OCR/PDF)", url="https://t.me/zip_pdf_docx_bot")],
             [InlineKeyboardButton(text="📝 Hozir buyurtma / taklif yuborish", callback_data="start_order_flow")],
@@ -407,7 +407,7 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
         f"• Telefon raqam, Telegram yoki Email qoldirib bog'lanish\n"
         f"• Murojaatingiz holatini kuzatish va Hasanboydan to'g'ridan-to'g'ri javob olish\n\n"
         f"🌐 <b>Portfolio:</b> <a href=\"{PORTFOLIO_URL}\">Havola ↗</a>\n"
-        f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">{CHANNEL_NAME}</a>  •  👤 <b>@{OWNER_USERNAME}</b>\n\n"
+        f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">{CHANNEL_NAME}</a> (@hasanboy_dev)  •  👤 <b>@{OWNER_USERNAME}</b>\n\n"
         f"👇 Quyidagi menyudan kerakli bo'limni tanlang:"
     )
 
@@ -434,8 +434,8 @@ async def show_portfolio(message: Message) -> None:
     text = (
         f"🌐 <b>Hasanboy Homidjonov — Rasmiy Portfolio</b>\n\n"
         f"• <b>Stack:</b> React 19, Next.js 15, TypeScript, Node.js, Python (FastAPI, Aiogram), PostgreSQL, MySQL, Docker\n"
-        f"• <b>Loyihalar:</b> Blogify (React Admin), SutHACCP IoT, Writing Master AI, FileMaster Bot va 20+ jonli loyihalar\n"
-        f"• <b>Kanal:</b> {CHANNEL_NAME}\n"
+        f"• <b>Loyihalar:</b> Blogify (React Admin), SutHACCP IoT, Writing Master AI, SmartHR AI, FileMaster Bot va 20+ jonli loyihalar\n"
+        f"• <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">{CHANNEL_NAME}</a> (@hasanboy_dev • 2,700+ obunachi)\n"
         f"• <b>Aloqa:</b> @{OWNER_USERNAME} | +998 77 459 77 50"
     )
     await message.answer(text, reply_markup=portfolio_links_kb())
@@ -1482,7 +1482,7 @@ async def configure_bot_profile(bot: Bot) -> None:
             "• Telefon raqam, Telegram yoki Email qoldirib bog'lanish\n"
             "• Hasanboy bilan ikki tomonlama tezkor aloqa\n\n"
             f"🌐 Portfolio: {PORTFOLIO_URL}\n"
-            f"📢 Kanal: {CHANNEL_NAME} • 👤 @{OWNER_USERNAME}"
+            f"📢 Kanal: @hasanboy_dev • 👤 @{OWNER_USERNAME}"
         )
         # Barcha oddiy foydalanuvchilar uchun (/admin YO'Q!)
         await bot.set_my_commands(USER_COMMANDS, scope=BotCommandScopeDefault())

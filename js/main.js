@@ -408,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="contact-method-icon tg-sticker tg-anim-chart">📢</span>
               <div class="contact-method-text">
                 <strong>Hamkorlik &amp; Reklama taklifi</strong>
-                <small>Hasanboy | Dev • @KhomidjonovH</small>
+                <small>Hasanboy | Dev (@hasanboy_dev • 2,700+ obunachi)</small>
               </div>
             </div>
             <span class="contact-method-arrow">↗</span>
