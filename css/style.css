@@ -6259,3 +6259,32 @@ body::before {
     display: none;
   }
 }
+
+/* Logo ustidagi Qorbobo shapkasi (Santa Hat) */
+.logo-avatar-santa {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.santa-hat-svg {
+  position: absolute;
+  top: -13px;
+  left: -5px;
+  width: 28px;
+  height: 21px;
+  transform: rotate(-16deg);
+  transform-origin: 45% 85%;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.logo:hover .santa-hat-svg,
+.logo-tag:hover .santa-hat-svg {
+  transform: rotate(-6deg) translateY(-2px) scale(1.1);
+}
