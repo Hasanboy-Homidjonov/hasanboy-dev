@@ -48,7 +48,8 @@ OWNER_USERNAME = os.getenv("OWNER_USERNAME", "KhomidjonovH").lstrip("@")
 PORTFOLIO_URL = os.getenv("PORTFOLIO_URL", "https://hasanboy-dev.onrender.com")
 CHANNEL_NAME = os.getenv("CHANNEL_NAME", "Hasanboy | Dev")
 CHANNEL_URL = os.getenv("CHANNEL_URL", "https://t.me/hasanboy_dev")
-PROFILE_PHOTO_PATH = BASE_DIR.parent / "images" / "hasanboy-pro.jpg"
+_LOCAL_ASSET_PHOTO = BASE_DIR / "assets" / "hasanboy-pro.jpg"
+PROFILE_PHOTO_PATH = _LOCAL_ASSET_PHOTO if _LOCAL_ASSET_PHOTO.exists() else (BASE_DIR.parent / "images" / "hasanboy-pro.jpg")
 
 if not BOT_TOKEN:
     raise RuntimeError("BOT_TOKEN topilmadi! bot/.env faylida yoki Environment Variables'da BOT_TOKEN ni kiriting.")

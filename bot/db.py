@@ -2,12 +2,13 @@
 SQLite Database Layer for Hasanboy | Dev Official Portfolio Bot
 Handles Users, Granular Admins, Orders/Proposals (unread/pending/done), and Logs.
 """
+import os
 import sqlite3
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional
 
-DB_PATH = Path(__file__).resolve().parent / "portfolio_bot.db"
+DB_PATH = Path(os.getenv("DB_PATH", str(Path(__file__).resolve().parent / "portfolio_bot.db")))
 UZ_TZ = timezone(timedelta(hours=5))
 
 
