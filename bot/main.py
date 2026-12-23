@@ -565,6 +565,7 @@ async def show_portfolio(message: Message) -> None:
         f"• <b>SmartHR AI</b> — Rekruting tizimi &amp; Bot\n"
         f"• <b>FileMaster Bot</b> — PDF / DOCX / ZIP / OCR</blockquote>\n\n"
         f"<blockquote>📬 <b>Rasmiy sahifalar va aloqa:</b>\n"
+        f"• 🌐 <b>Portfolio:</b> <a href=\"{PORTFOLIO_URL}\">Havola</a>\n"
         f"• 📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">@hasanboy_dev</a> (2,700+ obunachi)\n"
         f"• 👤 <b>Telegram:</b> @{OWNER_USERNAME}\n"
         f"• 📱 <b>Telefon:</b> <code>+998 77 459 77 50</code></blockquote>\n\n"
@@ -1673,9 +1674,9 @@ async def configure_bot_profile(bot: Bot) -> None:
         "• Yangi yil bayram aksiyasi va bepul konsultatsiya olish\n"
         "• Hamkorlik, reklama yoki ish taklifi yuborish\n"
         "• Hasanboy bilan ikki tomonlama tezkor aloqa qilish mumkin\n\n"
-        f"🌐 Portfolio: hasanboy-dev.onrender.com\n"
         f"📢 Kanal: @hasanboy_dev\n"
-        f"👤 Aloqa: @{OWNER_USERNAME}"
+        f"👤 Aloqa: @{OWNER_USERNAME}\n\n"
+        f"👇 Boshlash uchun START tugmasini bosing!"
     )
 
     try:
