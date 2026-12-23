@@ -1942,4 +1942,204 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) syncLiveGithubRepoCount(false);
   });
+
+  // ==========================================================
+  // YANGI YIL 2027 — 60FPS JONLI QOR & TAYMER TIZIMI
+  // ==========================================================
+  (function initNewYearAtmosphere() {
+    const countdownEl = document.getElementById('nyCountdownInline');
+    const targetUtcMs = Date.UTC(2026, 11, 31, 19, 0, 0); // 2027-01-01 00:00:00 Toshkent (UTC+5)
+
+    function updateNewYearCountdown() {
+      if (!countdownEl) return;
+      const diffMs = targetUtcMs - Date.now();
+      if (diffMs <= 0) {
+        countdownEl.textContent = '🎆 2027-yil muborak!';
+        return;
+      }
+      const totalSec = Math.floor(diffMs / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      countdownEl.textContent = `⏳ 2027 gacha: ${d}k ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    updateNewYearCountdown();
+    setInterval(updateNewYearCountdown, 1000);
+
+    const canvas = document.getElementById('newYearSnowCanvas');
+    const toggleBtn = document.getElementById('snowToggleBtn');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const SNOW_PREF_KEY = 'hasanboy_ny_snow_enabled';
+    let snowEnabled = true;
+    try {
+      const saved = localStorage.getItem(SNOW_PREF_KEY);
+      if (saved === 'false') snowEnabled = false;
+    } catch (e) {}
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let flakes = [];
+    let rafId = null;
+    let mouseX = -9999;
+    let mouseY = -9999;
+    let windPhase = 0;
+
+    function flakeCountForViewport() {
+      if (width < 640) return 52;
+      if (width < 1024) return 85;
+      return 125;
+    }
+
+    function createFlake(randomY = true) {
+      const depth = Math.random(); // 0 = far, 1 = close
+      const isCrystal = depth > 0.78 && Math.random() > 0.45;
+      return {
+        x: Math.random() * width,
+        y: randomY ? Math.random() * height : -12 - Math.random() * 40,
+        r: isCrystal ? 2.6 + depth * 2.4 : 1.0 + depth * 2.5,
+        speedY: 0.42 + depth * 1.15,
+        driftAmp: 0.25 + depth * 0.65,
+        driftFreq: 0.008 + Math.random() * 0.014,
+        phase: Math.random() * Math.PI * 2,
+        opacity: 0.28 + depth * 0.62,
+        isCrystal,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.018,
+        tint: Math.random() > 0.88 ? 'rgba(224, 242, 254,' : 'rgba(255, 255, 255,'
+      };
+    }
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = flakeCountForViewport();
+      if (flakes.length < targetCount) {
+        while (flakes.length < targetCount) flakes.push(createFlake(true));
+      } else if (flakes.length > targetCount) {
+        flakes.length = targetCount;
+      }
+    }
+
+    function drawCrystal(x, y, r, rot, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const angle = (i * Math.PI) / 3;
+        const dx = Math.cos(angle) * r;
+        const dy = Math.sin(angle) * r;
+        ctx.moveTo(-dx, -dy);
+        ctx.lineTo(dx, dy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFrame() {
+      if (!snowEnabled || document.hidden) {
+        rafId = null;
+        return;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      windPhase += 0.006;
+      const globalBreeze = Math.sin(windPhase) * 0.28;
+
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.phase += f.driftFreq;
+        f.y += f.speedY;
+        f.x += Math.sin(f.phase) * f.driftAmp + globalBreeze;
+
+        // Subtle cursor breeze repulsion
+        const dx = f.x - mouseX;
+        const dy = f.y - mouseY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 9000 && distSq > 1) {
+          const push = (1 - Math.sqrt(distSq) / 95) * 1.15;
+          f.x += (dx / Math.sqrt(distSq)) * push;
+        }
+
+        if (f.y > height + 14) {
+          flakes[i] = createFlake(false);
+          continue;
+        }
+        if (f.x > width + 14) f.x = -10;
+        if (f.x < -14) f.x = width + 10;
+
+        const color = `${f.tint}${f.opacity.toFixed(2)})`;
+        if (f.isCrystal) {
+          f.rot += f.rotSpeed;
+          drawCrystal(f.x, f.y, f.r, f.rot, color);
+        } else {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      rafId = requestAnimationFrame(renderFrame);
+    }
+
+    function applySnowState() {
+      canvas.classList.toggle('is-paused', !snowEnabled);
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('is-off', !snowEnabled);
+        toggleBtn.title = snowEnabled ? "Yangi Yil qorini o'chirish" : 'Yangi Yil qorini yoqish';
+      }
+      if (snowEnabled && !rafId && !document.hidden) {
+        rafId = requestAnimationFrame(renderFrame);
+      } else if (!snowEnabled) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        ctx.clearRect(0, 0, width, height);
+      }
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    window.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    }, { passive: true });
+    window.addEventListener('mouseleave', () => {
+      mouseX = -9999;
+      mouseY = -9999;
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && snowEnabled && !rafId) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    });
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        snowEnabled = !snowEnabled;
+        try { localStorage.setItem(SNOW_PREF_KEY, String(snowEnabled)); } catch (e) {}
+        applySnowState();
+      });
+    }
+
+    applySnowState();
+  })();
 });

@@ -17,24 +17,41 @@
 <!-- Scroll Progress Bar -->
 <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
 
-<!-- Top Promo / Reklama Lentasi -->
-<div class="top-promo-ribbon" id="topPromoRibbon">
+<!-- Yangi Yil 2027 Jonli Qor Canvas (pointer-events: none) -->
+<canvas id="newYearSnowCanvas" class="ny-snow-canvas" aria-hidden="true"></canvas>
+
+<!-- Qor Yoqish / O'chirish Ixcham Tugmasi -->
+<button type="button" id="snowToggleBtn" class="ny-snow-toggle" aria-label="Qor animatsiyasini yoqish yoki o'chirish" title="Yangi Yil qori">
+  <span class="ny-snow-toggle-icon">❄️</span>
+  <span class="ny-snow-toggle-text">2027</span>
+</button>
+
+<!-- Top Promo / Yangi Yil 2027 Bayram Lentasi -->
+<div class="top-promo-ribbon ny-promo-ribbon" id="topPromoRibbon">
   <div class="container top-promo-inner">
-    <div class="top-promo-badge">
+    <div class="top-promo-badge ny-promo-badge">
       <span class="promo-live-dot"></span>
-      <span>AKSIYA</span>
+      <span>🎄 YANGI YIL 2027</span>
     </div>
     <p class="top-promo-text">
-      🚀 <strong>Veb-sayt, React ilova yoki Telegram Bot kerakmi?</strong> Birinchi konsultatsiya va texnik reja <strong>100% BEPUL</strong> • 🤖 <a href="https://t.me/zip_pdf_docx_bot" target="_blank" rel="noopener noreferrer" class="promo-inline-link">@zip_pdf_docx_bot</a> ni bepul sinang!
+      ✨ <strong>Yangi yilingiz muborak!</strong> <span class="ny-countdown-pill" id="nyCountdownInline">⏳ 2027...</span> • Veb-sayt va Telegram bot buyurtmalariga <strong>bayramona chegirma + bepul konsultatsiya</strong> 🎁
     </p>
     <div class="top-promo-actions">
-      <a href="#promo" class="top-promo-cta">Takliflarni ko'rish →</a>
+      <a href="#promo" class="top-promo-cta">Bayram aksiyasi →</a>
       <button type="button" class="top-promo-close" id="closeTopPromoBtn" aria-label="E'lonni yopish">&times;</button>
     </div>
   </div>
 </div>
 
 <header class="site-header" id="siteHeader">
+  <!-- Yangi Yil miltillovchi girlyanda chiroqlari -->
+  <div class="ny-garland" aria-hidden="true">
+    <span class="ny-bulb ny-b1"></span><span class="ny-bulb ny-b2"></span><span class="ny-bulb ny-b3"></span><span class="ny-bulb ny-b4"></span>
+    <span class="ny-bulb ny-b1"></span><span class="ny-bulb ny-b2"></span><span class="ny-bulb ny-b3"></span><span class="ny-bulb ny-b4"></span>
+    <span class="ny-bulb ny-b1"></span><span class="ny-bulb ny-b2"></span><span class="ny-bulb ny-b3"></span><span class="ny-bulb ny-b4"></span>
+    <span class="ny-bulb ny-b1"></span><span class="ny-bulb ny-b2"></span><span class="ny-bulb ny-b3"></span><span class="ny-bulb ny-b4"></span>
+    <span class="ny-bulb ny-b1"></span><span class="ny-bulb ny-b2"></span><span class="ny-bulb ny-b3"></span><span class="ny-bulb ny-b4"></span>
+  </div>
   <div class="container header-inner">
     <a href="#about" class="logo"><span class="logo-tag">
         <img src="images/icon.jpg" alt="Logo" class="nav-logo-img">
@@ -124,8 +141,8 @@
   <section id="about" class="section hero">
     <div class="container hero-inner">
       <div class="hero-copy">
-        <div class="hero-status-pill">
-          <span class="status-dot"></span> Yangi loyihalar va hamkorlik uchun ochiq <span class="tg-sticker tg-anim-fire" title="Telegram Premium Fire">🔥</span>
+        <div class="hero-status-pill ny-hero-pill">
+          <span class="status-dot"></span> 🎄 Yangi 2027-yil muborak! Yangi loyihalar va hamkorlik uchun ochiq ✨
         </div>
         <p class="hero-kicker">Full-Stack • React &amp; Next.js • TypeScript • Python Bot Engineer</p>
         <h1 class="hero-title">Salom, men <span class="text-gradient">Hasanboy</span></h1>

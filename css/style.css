@@ -6092,3 +6092,170 @@ body::before {
   45% { transform: scale(1.22); text-shadow: 0 0 12px rgba(52, 211, 153, 0.8); }
   100% { transform: scale(1); }
 }
+
+/* ========================================================
+   YANGI YIL 2027 — QOR ANIMATSIYASI & BAYRAMONA SHUKUH
+   ======================================================== */
+.ny-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 850;
+  transition: opacity 0.45s ease;
+}
+
+.ny-snow-canvas.is-paused {
+  opacity: 0;
+}
+
+/* Ixcham qor boshqaruv tugmasi (pastki chap burchak) */
+.ny-snow-toggle {
+  position: fixed;
+  left: 20px;
+  bottom: 24px;
+  z-index: 880;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  color: #e0f2fe;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(56, 189, 248, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+}
+
+.ny-snow-toggle:hover {
+  transform: translateY(-2px);
+  border-color: rgba(250, 204, 21, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(250, 204, 21, 0.3);
+}
+
+.ny-snow-toggle.is-off {
+  opacity: 0.55;
+  border-color: rgba(148, 163, 184, 0.25);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.ny-snow-toggle-icon {
+  display: inline-block;
+  font-size: 0.98rem;
+  animation: nySnowSpin 9s linear infinite;
+}
+
+.ny-snow-toggle.is-off .ny-snow-toggle-icon {
+  animation: none;
+  filter: grayscale(1);
+}
+
+@keyframes nySnowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Header pastidagi nozik miltillovchi Yangi yil girlyandasi */
+.ny-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 14px;
+  pointer-events: none;
+  overflow: hidden;
+  height: 10px;
+}
+
+.ny-bulb {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.85;
+  will-change: opacity, transform;
+}
+
+.ny-b1 {
+  background: #fde047;
+  box-shadow: 0 0 8px 2px rgba(253, 224, 71, 0.75);
+  animation: nyTwinkle 2.4s ease-in-out infinite 0s;
+}
+
+.ny-b2 {
+  background: #38bdf8;
+  box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.75);
+  animation: nyTwinkle 2.4s ease-in-out infinite 0.6s;
+}
+
+.ny-b3 {
+  background: #34d399;
+  box-shadow: 0 0 8px 2px rgba(52, 211, 153, 0.75);
+  animation: nyTwinkle 2.4s ease-in-out infinite 1.2s;
+}
+
+.ny-b4 {
+  background: #fb7185;
+  box-shadow: 0 0 8px 2px rgba(251, 113, 133, 0.75);
+  animation: nyTwinkle 2.4s ease-in-out infinite 1.8s;
+}
+
+@keyframes nyTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+
+/* Bayramona promo lenta & jonli 2027 taymer */
+.ny-promo-ribbon {
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.24) 0%, rgba(30, 58, 138, 0.32) 50%, rgba(16, 185, 129, 0.22) 100%) !important;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.24) !important;
+}
+
+.ny-promo-badge {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(56, 189, 248, 0.22)) !important;
+  border-color: rgba(250, 204, 21, 0.45) !important;
+  color: #fef08a !important;
+}
+
+.ny-countdown-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  margin: 0 3px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.38);
+  color: #fde047;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-hero-pill {
+  border-color: rgba(147, 197, 253, 0.38) !important;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(250, 204, 21, 0.08)) !important;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.16);
+}
+
+@media (max-width: 640px) {
+  .ny-snow-toggle {
+    left: 14px;
+    bottom: 18px;
+    padding: 7px 11px;
+    font-size: 0.72rem;
+  }
+
+  .ny-garland .ny-bulb:nth-child(even) {
+    display: none;
+  }
+}
