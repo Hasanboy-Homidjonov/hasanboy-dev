@@ -1554,30 +1554,52 @@ async def sync_admin_menu_commands(bot: Bot, target_user_id: int, is_admin_now: 
 # STARTUP PROFILE CONFIGURATION & RUNNER
 # ============================================================
 async def configure_bot_profile(bot: Bot) -> None:
+    target_name = "Hasanboy | Dev 👨‍💻"
+    target_short = (
+        "Hasanboy Homidjonov — Full-Stack (React, Next.js, TypeScript, Node.js, Python) • Buyurtma & Aloqa boti 🚀"
+    )
+    target_desc = (
+        "👋 Salom! Men Hasanboy Homidjonovning rasmiy portfolio va aloqa botiman.\n\n"
+        "🚀 Bot orqali:\n"
+        "• Veb-sayt, React / Next.js va Telegram AI bot buyurtma berish\n"
+        "• Hamkorlik, reklama yoki ish taklifi yuborish\n"
+        "• Telefon, Telegram yoki Email qoldirib bog'lanish\n"
+        "• Hasanboy bilan ikki tomonlama tezkor aloqa qilish mumkin\n\n"
+        f"🌐 Portfolio: {PORTFOLIO_URL}\n"
+        f"📢 Kanal: @hasanboy_dev  •  👤 @{OWNER_USERNAME}"
+    )
+
     try:
-        await bot.set_my_name("Hasanboy | Dev 👨‍💻")
-        await bot.set_my_short_description(
-            "Hasanboy Homidjonov — Full-Stack (React, Next.js, TypeScript, Node.js, Python) • Buyurtma & Aloqa boti 🚀"
-        )
-        await bot.set_my_description(
-            "👋 Salom! Men Hasanboy Homidjonovning rasmiy portfolio va aloqa botiman.\n\n"
-            "🚀 Bot orqali:\n"
-            "• Veb-sayt, React / Next.js va Telegram AI bot buyurtma berish\n"
-            "• Hamkorlik, reklama yoki ish taklifi yuborish\n"
-            "• Telefon, Telegram yoki Email qoldirib bog'lanish\n"
-            "• Hasanboy bilan ikki tomonlama tezkor aloqa qilish mumkin\n\n"
-            f"🌐 Portfolio: {PORTFOLIO_URL}\n"
-            f"📢 Kanal: @hasanboy_dev  •  👤 @{OWNER_USERNAME}"
-        )
+        cur_name = await bot.get_my_name()
+        if cur_name.name != target_name:
+            await bot.set_my_name(target_name)
+    except Exception as e:
+        logger.debug("set_my_name o'tkazib yuborildi: %s", e)
+
+    try:
+        cur_short = await bot.get_my_short_description()
+        if cur_short.short_description != target_short:
+            await bot.set_my_short_description(target_short)
+    except Exception as e:
+        logger.debug("set_my_short_description o'tkazib yuborildi: %s", e)
+
+    try:
+        cur_desc = await bot.get_my_description()
+        if cur_desc.description != target_desc:
+            await bot.set_my_description(target_desc)
+    except Exception as e:
+        logger.debug("set_my_description o'tkazib yuborildi: %s", e)
+
+    try:
         # Barcha oddiy foydalanuvchilar uchun (/admin YO'Q!)
         await bot.set_my_commands(USER_COMMANDS, scope=BotCommandScopeDefault())
         # Faqat Ega (Hasanboy) va tayinlangan adminlar uchun (/admin BOR!)
         await sync_admin_menu_commands(bot, OWNER_ID, True)
         for adm in db.list_admins():
             await sync_admin_menu_commands(bot, int(adm["user_id"]), True)
-        logger.info("Bot profili (ism, bio, tavsif, shaxsiy menyular) muvaffaqiyatli yangilandi!")
+        logger.info("Bot profili va shaxsiy menyular muvaffaqiyatli sinxronlandi!")
     except Exception as e:
-        logger.warning("Bot profilini yangilashda ogohlantirish: %s", e)
+        logger.warning("Bot menyularini yangilashda ogohlantirish: %s", e)
 
 
 async def start_health_server() -> None:
