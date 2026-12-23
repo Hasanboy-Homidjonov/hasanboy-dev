@@ -3,9 +3,11 @@ Hasanboy | Dev — Rasmiy Portfolio, Buyurtma & Ikki Tomonlama Aloqa Boti
 Aiogram 3.x + SQLite + Granular Owner/Admin Permissions + Deep-Link Routing
 """
 import asyncio
+from datetime import datetime, timedelta, timezone
 import html
 import logging
 import os
+import random
 import re
 from pathlib import Path
 from typing import Optional
@@ -148,12 +150,43 @@ def get_notify_recipients() -> list[int]:
     return list(ids)
 
 
+# Telegram built-in full-screen festive confetti effect ID
+EFFECT_CONFETTI = "5046509860389126442"
+UZ_TZ = timezone(timedelta(hours=5))
+
+NEW_YEAR_WISHES = [
+    "🎄 2027-yil sizga yangi muvaffaqiyatlar, baraka va yirik loyihalar olib kelsin!",
+    "✨ Yangi yilda barcha ezgu orzularingiz ro'yobga chiqsin, ishlaringizda omad yor bo'lsin!",
+    "❄️ Xonadoningizdan fayz-baraka, qalbingizdan quvonch hech qachon arimasin!",
+    "🎁 2027-yil daromadli g'oyalar, mustahkam sog'liq va yorqin g'alabalar yili bo'lsin!",
+    "🎆 Har bir kuningiz bayramona kayfiyat va yangi yutuqlarga boy bo'lsin!",
+]
+
+
+def get_new_year_countdown() -> tuple[str, str]:
+    """Returns (full_line, short_badge) for live Tashkent countdown to New Year 2027."""
+    now = datetime.now(UZ_TZ)
+    target = datetime(2027, 1, 1, 0, 0, 0, tzinfo=UZ_TZ)
+    diff = target - now
+    if diff.total_seconds() <= 0:
+        return (
+            "🎆 Yangi 2027-yilingiz muborak bo'lsin!",
+            "🎆 2027 muborak!",
+        )
+    days = diff.days
+    hours, rem = divmod(diff.seconds, 3600)
+    minutes = rem // 60
+    full = f"⏳ Yangi 2027-yilgacha: <b>{days} kun, {hours} soat, {minutes} daqiqa</b> qoldi!"
+    short = f"{days} kun {hours} soat"
+    return full, short
+
+
 # ============================================================
 # KEYBOARDS
 # ============================================================
 def main_menu_kb(user_id: int) -> ReplyKeyboardMarkup:
     rows = [
-        [KeyboardButton(text="📝 Taklif / Buyurtma yuborish")],
+        [KeyboardButton(text="🎁 Taklif / Buyurtma yuborish")],
         [
             KeyboardButton(text="📞 Bog'lanish (Raqam / Email)"),
             KeyboardButton(text="💬 Hasanboyga yozish"),
@@ -162,6 +195,7 @@ def main_menu_kb(user_id: int) -> ReplyKeyboardMarkup:
             KeyboardButton(text="📬 Mening murojaatlarim"),
             KeyboardButton(text="🌐 Portfolio & Kanal"),
         ],
+        [KeyboardButton(text="🎄 Yangi Yil 2027 & Aksiya")],
     ]
     if is_any_admin(user_id):
         rows.append([KeyboardButton(text="👑 Admin Panel")])
@@ -363,9 +397,10 @@ def format_order_card(order) -> str:
 def format_admin_home_text(user_id: int) -> str:
     stats = db.get_stats()
     role_label = "👑 Ega (Super Admin)" if is_owner(user_id) else "🛡️ Tayinlangan Admin"
+    _, ny_short = get_new_year_countdown()
     return (
-        f"👑 <b>Admin Panel — Hasanboy | Dev</b>\n"
-        f"<i>{role_label}</i>\n\n"
+        f"👑 <b>Admin Panel — Hasanboy | Dev</b> 🎄\n"
+        f"<i>{role_label}  •  ❄️ 2027: {ny_short}</i>\n\n"
         f"<blockquote>"
         f"📊 <b>Umumiy ko'rsatkichlar:</b>\n\n"
         f"• 👥 Foydalanuvchilar: <b>{stats['users']}</b>\n"
@@ -415,28 +450,44 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
         )
         return
 
+    ny_line, _ = get_new_year_countdown()
     welcome_caption = (
-        f"👋 <b>Assalomu alaykum, {html.escape(user.first_name)}!</b>\n\n"
+        f"🎄 <b>Assalomu alaykum, {html.escape(user.first_name)}!</b>\n"
+        f"✨ <i>Kirib kelayotgan Yangi 2027-yilingiz muborak bo'lsin!</i>\n\n"
         f"Men <b>Hasanboy Homidjonov</b>ning rasmiy portfolio va aloqa botiman.\n"
         f"<i>Full-Stack Developer • React / Next.js • Python &amp; AI Bots</i>\n\n"
-        f"<blockquote>🚀 <b>Bot imkoniyatlari:</b>\n\n"
+        f"<blockquote>❄️ {ny_line}\n"
+        f"🎁 <i>Bayram aksiyasi: Yangi yil buyurtmalariga maxsus chegirma va bepul konsultatsiya!</i></blockquote>\n\n"
+        f"<blockquote>🚀 <b>Bot imkoniyatlari:</b>\n"
         f"• Veb-sayt, React platforma va Telegram bot buyurtma berish\n"
         f"• Hamkorlik, reklama yoki ish taklifi yuborish\n"
         f"• Telefon, Telegram yoki Email qoldirib bog'lanish\n"
         f"• Murojaat holatini kuzatish va tezkor javob olish</blockquote>\n\n"
         f"🌐 <b>Portfolio:</b> <a href=\"{PORTFOLIO_URL}\">Havola ↗</a>\n"
         f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">@hasanboy_dev</a>  •  👤 @{OWNER_USERNAME}\n\n"
-        f"👇 <i>Kerakli bo'limni pastdagi menyudan tanlang:</i>"
+        f"❄️ <i>Bayramona kayfiyat bilan kerakli bo'limni tanlang:</i>"
     )
 
     if PROFILE_PHOTO_PATH.exists():
-        await message.answer_photo(
-            photo=FSInputFile(PROFILE_PHOTO_PATH),
-            caption=welcome_caption,
-            reply_markup=main_menu_kb(user.id),
-        )
+        try:
+            await message.answer_photo(
+                photo=FSInputFile(PROFILE_PHOTO_PATH),
+                caption=welcome_caption,
+                reply_markup=main_menu_kb(user.id),
+                message_effect_id=EFFECT_CONFETTI,
+            )
+        except Exception:
+            await message.answer_photo(
+                photo=FSInputFile(PROFILE_PHOTO_PATH),
+                caption=welcome_caption,
+                reply_markup=main_menu_kb(user.id),
+            )
     else:
-        await message.answer(welcome_caption, reply_markup=main_menu_kb(user.id))
+        await message.answer(
+            welcome_caption,
+            reply_markup=main_menu_kb(user.id),
+            message_effect_id=EFFECT_CONFETTI,
+        )
 
 
 @router.message(F.text == "❌ Bekor qilish")
@@ -448,13 +499,63 @@ async def cancel_any_state(message: Message, state: FSMContext) -> None:
     )
 
 
+def render_new_year_card(first_name: str, wish: Optional[str] = None) -> tuple[str, InlineKeyboardMarkup]:
+    ny_line, _ = get_new_year_countdown()
+    chosen_wish = wish or NEW_YEAR_WISHES[0]
+    text = (
+        f"🎄 <b>Yangi 2027-yilingiz muborak, {html.escape(first_name)}!</b> ✨\n\n"
+        f"<blockquote>❄️ {ny_line}\n\n"
+        f"<i>{chosen_wish}</i>\n"
+        f"— <b>Hasanboy Homidjonov</b></blockquote>\n\n"
+        f"<blockquote>🎁 <b>Yangi Yil Bayram Aksiyasi:</b>\n"
+        f"• 🌐 <b>Veb-sayt / Portfolio / Landing</b> — bayramona maxsus narxda\n"
+        f"• 🤖 <b>Telegram Bot &amp; AI tizimlar</b> — bepul serverga o'rnatib berish\n"
+        f"• 💡 <b>Texnik konsultatsiya</b> — 100% bepul loyiha rejasi</blockquote>\n\n"
+        f"🥂 <i>Yangi yilni zamonaviy sayt yoki bot bilan boshlang!</i>"
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🎁 Bayram aksiyasi bilan buyurtma berish", callback_data="start_order_flow")],
+            [
+                InlineKeyboardButton(text="✨ Yana tilak olish", callback_data="ny:wish"),
+                InlineKeyboardButton(text="🔄 Taymerni yangilash", callback_data="ny:refresh"),
+            ],
+            [InlineKeyboardButton(text="📢 @hasanboy_dev kanali", url=CHANNEL_URL)],
+        ]
+    )
+    return text, kb
+
+
+@router.message(Command("newyear"))
+@router.message(F.text == "🎄 Yangi Yil 2027 & Aksiya")
+async def show_new_year(message: Message) -> None:
+    db.upsert_user(message.from_user.id, message.from_user.full_name, message.from_user.username)
+    text, kb = render_new_year_card(message.from_user.first_name)
+    try:
+        await message.answer(text, reply_markup=kb, message_effect_id=EFFECT_CONFETTI)
+    except Exception:
+        await message.answer(text, reply_markup=kb)
+
+
+@router.callback_query(F.data.in_({"ny:refresh", "ny:wish"}))
+async def cb_new_year_action(cb: CallbackQuery) -> None:
+    wish = random.choice(NEW_YEAR_WISHES) if cb.data == "ny:wish" else NEW_YEAR_WISHES[0]
+    text, kb = render_new_year_card(cb.from_user.first_name, wish=wish)
+    try:
+        await cb.message.edit_text(text, reply_markup=kb)
+    except Exception:
+        pass
+    toast = "🎄 Yangi bayram tilagi!" if cb.data == "ny:wish" else "❄️ Taymer yangilandi!"
+    await cb.answer(toast)
+
+
 @router.message(Command("portfolio"))
-@router.message(F.text == "🌐 Portfolio & Kanal")
+@router.message(F.text.in_({"🌐 Portfolio & Kanal", "🎄 Portfolio & Kanal"}))
 async def show_portfolio(message: Message) -> None:
     db.upsert_user(message.from_user.id, message.from_user.full_name, message.from_user.username)
     text = (
-        f"🌐 <b>Hasanboy | Dev — Portfolio</b>\n"
-        f"<i>Full-Stack Web &amp; Telegram Bot Developer</i>\n\n"
+        f"🎄 <b>Hasanboy | Dev — Portfolio</b>\n"
+        f"<i>Full-Stack Web &amp; Telegram Bot Developer • 2027 ✨</i>\n\n"
         f"<blockquote>🛠 <b>Texnologiyalar:</b>\n"
         f"• <b>Frontend:</b> React 19, Next.js 15, TypeScript\n"
         f"• <b>Backend:</b> Node.js, Python (FastAPI, Aiogram)\n"
@@ -469,7 +570,7 @@ async def show_portfolio(message: Message) -> None:
         f"• 📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">@hasanboy_dev</a> (2,700+ obunachi)\n"
         f"• 👤 <b>Telegram:</b> @{OWNER_USERNAME}\n"
         f"• 📱 <b>Telefon:</b> <code>+998 77 459 77 50</code></blockquote>\n\n"
-        f"👇 <i>Kerakli havolani tanlang:</i>"
+        f"❄️ <i>Kerakli havolani tanlang:</i>"
     )
     await message.answer(text, reply_markup=portfolio_links_kb())
 
@@ -478,7 +579,7 @@ async def show_portfolio(message: Message) -> None:
 # ORDER / PROPOSAL SUBMISSION FLOW
 # ============================================================
 @router.message(Command("order"))
-@router.message(F.text == "📝 Taklif / Buyurtma yuborish")
+@router.message(F.text.in_({"📝 Taklif / Buyurtma yuborish", "🎁 Taklif / Buyurtma yuborish"}))
 async def start_order_cmd(message: Message, state: FSMContext) -> None:
     db.upsert_user(message.from_user.id, message.from_user.full_name, message.from_user.username)
     await state.clear()
@@ -632,17 +733,24 @@ async def finalize_order_submission(
         contact_value=contact_value,
     )
 
-    # Confirm to client
-    await target_msg.answer(
-        f"✅ <b>Murojaatingiz qabul qilindi!</b>\n\n"
+    # Confirm to client with festive confetti animation
+    confirm_text = (
+        f"🎄 <b>Murojaatingiz qabul qilindi!</b> ✨\n\n"
         f"<blockquote>"
         f"📌 <b>Raqam:</b> #{order_id}\n"
         f"📂 <b>Yo'nalish:</b> {html.escape(_clean_cat_title(category))}\n"
         f"📞 <b>Aloqa:</b> <code>{html.escape(contact_value)}</code>"
         f"</blockquote>\n\n"
-        f"Hasanboy tez orada murojaatingizni ko'rib chiqadi va shu bot orqali javob beradi 🚀",
-        reply_markup=main_menu_kb(user.id),
+        f"Hasanboy tez orada murojaatingizni ko'rib chiqadi va shu bot orqali javob beradi. Yangi yilingiz muborak bo'lsin! 🎁"
     )
+    try:
+        await target_msg.answer(
+            confirm_text,
+            reply_markup=main_menu_kb(user.id),
+            message_effect_id=EFFECT_CONFETTI,
+        )
+    except Exception:
+        await target_msg.answer(confirm_text, reply_markup=main_menu_kb(user.id))
 
     # Notify Hasanboy (Owner) + permitted Admins
     order = db.get_order(order_id)
@@ -992,16 +1100,17 @@ async def adm_mark_done(cb: CallbackQuery) -> None:
             await cb.bot.send_message(
                 chat_id=order["user_id"],
                 text=(
-                    f"🎉 <b>Buyurtmangiz bajarildi!</b>\n\n"
+                    f"🎉 <b>Buyurtmangiz bajarildi!</b> 🎄\n\n"
                     f"<blockquote>"
                     f"<b>#{order_id}</b>  •  ✅ <b>BAJARILGAN</b>\n"
                     f"📂 <b>{html.escape(cat_clean)}</b>\n\n"
                     f"{html.escape(snippet)}\n\n"
                     f"🏁 Yakunlangan: <code>{order['updated_at']}</code>"
                     f"</blockquote>\n\n"
-                    f"Hamkorlik uchun katta rahmat! Yana loyiha yoki savol bo'lsa, bemalol murojaat qiling 🚀"
+                    f"Hamkorlik uchun katta rahmat! Kirib kelayotgan 2027-yil omadli kelsin ✨"
                 ),
                 reply_markup=done_kb,
+                message_effect_id=EFFECT_CONFETTI,
             )
         except Exception:
             pass
@@ -1526,8 +1635,9 @@ async def fallback_user_message(message: Message, state: FSMContext) -> None:
 
 
 USER_COMMANDS = [
-    BotCommand(command="start", description="🏠 Bosh sahifa & Menyu"),
-    BotCommand(command="order", description="📝 Taklif / Buyurtma yuborish"),
+    BotCommand(command="start", description="🎄 Bosh sahifa & Menyu"),
+    BotCommand(command="newyear", description="❄️ Yangi Yil 2027 & Aksiya"),
+    BotCommand(command="order", description="🎁 Taklif / Buyurtma yuborish"),
     BotCommand(command="contact", description="📞 Bog'lanish (Raqam / Email)"),
     BotCommand(command="my", description="📬 Mening murojaatlarim"),
     BotCommand(command="portfolio", description="🌐 Portfolio & Loyihalar"),
@@ -1556,14 +1666,14 @@ async def sync_admin_menu_commands(bot: Bot, target_user_id: int, is_admin_now: 
 async def configure_bot_profile(bot: Bot) -> None:
     target_name = "Hasanboy | Dev 👨‍💻"
     target_short = (
-        "Hasanboy Homidjonov — Full-Stack (React, Next.js, TypeScript, Node.js, Python) • Buyurtma & Aloqa boti 🚀"
+        "🎄 Hasanboy Homidjonov — Full-Stack (React, Next.js, TypeScript, Node.js, Python) • 2027 Bayram & Buyurtma boti ✨"
     )
     target_desc = (
-        "👋 Salom! Men Hasanboy Homidjonovning rasmiy portfolio va aloqa botiman.\n\n"
-        "🚀 Bot orqali:\n"
+        "🎄 Yangi 2027-yilingiz muborak! Men Hasanboy Homidjonovning rasmiy portfolio va aloqa botiman.\n\n"
+        "🎁 Bot orqali:\n"
         "• Veb-sayt, React / Next.js va Telegram AI bot buyurtma berish\n"
+        "• Yangi yil bayram aksiyasi va bepul konsultatsiya olish\n"
         "• Hamkorlik, reklama yoki ish taklifi yuborish\n"
-        "• Telefon, Telegram yoki Email qoldirib bog'lanish\n"
         "• Hasanboy bilan ikki tomonlama tezkor aloqa qilish mumkin\n\n"
         f"🌐 Portfolio: {PORTFOLIO_URL}\n"
         f"📢 Kanal: @hasanboy_dev  •  👤 @{OWNER_USERNAME}"
