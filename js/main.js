@@ -1757,8 +1757,18 @@ document.addEventListener('DOMContentLoaded', () => {
     card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
   }, { passive: true });
 
-  // 12.5 Scroll-Reveal & Animated Counters
+  // 12.5 Scroll-Reveal & Animated Counters (bulletproof: never leaves tall sections hidden!)
   const revealEls = document.querySelectorAll('.reveal-section');
+  function revealVisibleSections() {
+    const vh = window.innerHeight || 800;
+    revealEls.forEach(el => {
+      if (el.classList.contains('is-revealed')) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh + 160 && rect.bottom > -120) {
+        el.classList.add('is-revealed');
+      }
+    });
+  }
   if ('IntersectionObserver' in window && revealEls.length) {
     const revealObs = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
@@ -1767,8 +1777,11 @@ document.addEventListener('DOMContentLoaded', () => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.01, rootMargin: '160px 0px' });
     revealEls.forEach(el => revealObs.observe(el));
+    revealVisibleSections();
+    window.addEventListener('scroll', revealVisibleSections, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(revealVisibleSections, 80));
   } else {
     revealEls.forEach(el => el.classList.add('is-revealed'));
   }
