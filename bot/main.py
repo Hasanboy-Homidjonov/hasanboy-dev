@@ -318,30 +318,44 @@ def admin_detail_kb(target_admin_id: int) -> InlineKeyboardMarkup:
 # ============================================================
 # FORMATTERS
 # ============================================================
+def _clean_cat_title(cat: str) -> str:
+    """Remove leading emoji from category to avoid double emojis."""
+    parts = cat.split(" ", 1)
+    if len(parts) == 2 and not parts[0][0].isalnum():
+        return parts[1].strip()
+    return cat.strip()
+
+
 def format_order_card(order) -> str:
     status_badges = {
-        "unread": "🆕 O'QILMAGAN (YANGI)",
-        "pending": "⏳ JARAYONDA (QILINMAGAN)",
-        "done": "✅ BAJARILGAN (ARXIV)",
+        "unread": "🆕 Yangi (O'qilmagan)",
+        "pending": "⏳ Jarayonda",
+        "done": "✅ Bajarilgan",
     }
     badge = status_badges.get(order["status"], order["status"])
     uname = f"@{order['username']}" if order["username"] else "username yo'q"
     contact_icons = {"phone": "📱 Telefon", "telegram": "✈️ Telegram", "email": "✉️ Email"}
     c_label = contact_icons.get(order["contact_type"], "📞 Aloqa")
+    cat_clean = _clean_cat_title(order["category"])
+
     reply_block = ""
     if order["admin_reply"]:
-        reply_block = f"\n\n💬 <b>Oxirgi javob:</b>\n<i>{html.escape(order['admin_reply'])}</i>"
+        reply_block = (
+            f"\n\n💬 <b>Oxirgi javob:</b>\n"
+            f"<blockquote><i>{html.escape(order['admin_reply'])}</i></blockquote>"
+        )
 
     return (
-        f"📌 <b>Murojaat #{order['id']}</b>  •  {badge}\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"📂 <b>Yo'nalish:</b> {html.escape(order['category'])}\n"
+        f"📌 <b>Murojaat #{order['id']}</b>  •  {badge}\n\n"
+        f"<blockquote>"
+        f"📂 <b>Yo'nalish:</b> {html.escape(cat_clean)}\n"
         f"👤 <b>Mijoz:</b> {html.escape(order['user_name'])} ({html.escape(uname)})\n"
         f"🆔 <b>ID:</b> <code>{order['user_id']}</code>\n"
         f"{c_label}: <code>{html.escape(order['contact_value'])}</code>\n"
-        f"🕒 <b>Vaqt:</b> {order['created_at']}\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"📝 <b>Xabar / Taklif:</b>\n{html.escape(order['message'])}"
+        f"🕒 <b>Vaqt:</b> <code>{order['created_at']}</code>"
+        f"</blockquote>\n\n"
+        f"📝 <b>Xabar matni:</b>\n"
+        f"<blockquote>{html.escape(order['message'])}</blockquote>"
         f"{reply_block}"
     )
 
@@ -350,16 +364,17 @@ def format_admin_home_text(user_id: int) -> str:
     stats = db.get_stats()
     role_label = "👑 Ega (Super Admin)" if is_owner(user_id) else "🛡️ Tayinlangan Admin"
     return (
-        f"<b>👑 HASANBOY | DEV — ADMIN PANEL</b>\n"
-        f"Rolingiz: <b>{role_label}</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"👥 Jami foydalanuvchilar: <b>{stats['users']}</b>\n"
-        f"🆕 O'qilmagan buyurtmalar: <b>{stats['unread']}</b>\n"
-        f"⏳ Qilinmagan (jarayonda): <b>{stats['active']}</b>\n"
-        f"✅ Bajarilgan (arxiv): <b>{stats['done']}</b>\n"
-        f"🛡️ Qo'shimcha adminlar: <b>{stats['admins']}</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"<i>💡 Eslatma: Bajarilgan deb belgilangan buyurtmalar aktiv ro'yxatdan chiqib, arxivga o'tadi.</i>"
+        f"👑 <b>Admin Panel — Hasanboy | Dev</b>\n"
+        f"<i>{role_label}</i>\n\n"
+        f"<blockquote>"
+        f"📊 <b>Umumiy ko'rsatkichlar:</b>\n\n"
+        f"• 👥 Foydalanuvchilar: <b>{stats['users']}</b>\n"
+        f"• 🆕 O'qilmagan: <b>{stats['unread']}</b>\n"
+        f"• ⏳ Jarayonda: <b>{stats['active']}</b>\n"
+        f"• ✅ Bajarilgan (arxiv): <b>{stats['done']}</b>\n"
+        f"• 🛡️ Adminlar: <b>{stats['admins']}</b>"
+        f"</blockquote>\n\n"
+        f"<i>💡 «Bajarildi» deb belgilangan buyurtmalar aktiv ro'yxatdan chiqib, arxivga o'tadi.</i>"
     )
 
 
@@ -378,10 +393,12 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
         if payload == "contact":
             await state.set_state(QuickContactStates.entering_contact)
             await message.answer(
-                f"👋 Salom, <b>{html.escape(user.first_name)}</b>!\n\n"
-                f"📞 <b>Hasanboy bilan bog'lanish so'rovi</b>\n"
-                f"Iltimos, siz bilan aloqaga chiqishimiz uchun <b>telefon raqamingizni</b> (pastdagi tugma orqali), "
-                f"<b>Telegram @username</b> yoki <b>Email</b> manzilingizni yuboring:",
+                f"👋 <b>Salom, {html.escape(user.first_name)}!</b>\n\n"
+                f"📞 <b>Bog'lanish so'rovi</b>\n\n"
+                f"<blockquote>Siz bilan aloqaga chiqishimiz uchun quyidagilardan birini yuboring:\n"
+                f"• 📱 Telefon raqamingiz (pastdagi tugma orqali)\n"
+                f"• ✈️ Telegram <code>@username</code>\n"
+                f"• ✉️ Email manzilingiz</blockquote>",
                 reply_markup=phone_share_kb(),
             )
             return
@@ -389,10 +406,11 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
         await state.update_data(category=chosen_cat)
         await state.set_state(OrderStates.entering_message)
         await message.answer(
-            f"👋 Salom, <b>{html.escape(user.first_name)}</b>!\n\n"
-            f"📂 Tanlangan yo'nalish: <b>{chosen_cat}</b>\n\n"
-            f"📝 Loyihangiz, taklifingiz yoki savolingiz haqida batafsil yozib yuboring "
-            f"(muddat, funksiyalar yoki byudjetni ham yozishingiz mumkin):",
+            f"👋 <b>Salom, {html.escape(user.first_name)}!</b>\n\n"
+            f"<blockquote>📂 <b>Tanlangan yo'nalish:</b>\n"
+            f"{html.escape(_clean_cat_title(chosen_cat))}</blockquote>\n\n"
+            f"📝 <b>Loyiha yoki taklifingiz haqida yozing</b>\n"
+            f"<i>Muddat, asosiy funksiyalar yoki taxminiy byudjetni ham qayd etishingiz mumkin.</i>",
             reply_markup=cancel_kb(),
         )
         return
@@ -400,15 +418,15 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
     welcome_caption = (
         f"👋 <b>Assalomu alaykum, {html.escape(user.first_name)}!</b>\n\n"
         f"Men <b>Hasanboy Homidjonov</b>ning rasmiy portfolio va aloqa botiman.\n"
-        f"💻 <i>Full-Stack Developer • React / Next.js • TypeScript • Node.js • Python &amp; AI Bots</i>\n\n"
-        f"🚀 <b>Bu bot orqali nimalar qila olasiz?</b>\n"
-        f"• Istalgan veb-sayt, React platforma yoki Telegram AI bot buyurtma berish\n"
+        f"<i>Full-Stack Developer • React / Next.js • Python &amp; AI Bots</i>\n\n"
+        f"<blockquote>🚀 <b>Bot imkoniyatlari:</b>\n\n"
+        f"• Veb-sayt, React platforma va Telegram bot buyurtma berish\n"
         f"• Hamkorlik, reklama yoki ish taklifi yuborish\n"
-        f"• Telefon raqam, Telegram yoki Email qoldirib bog'lanish\n"
-        f"• Murojaatingiz holatini kuzatish va Hasanboydan to'g'ridan-to'g'ri javob olish\n\n"
+        f"• Telefon, Telegram yoki Email qoldirib bog'lanish\n"
+        f"• Murojaat holatini kuzatish va tezkor javob olish</blockquote>\n\n"
         f"🌐 <b>Portfolio:</b> <a href=\"{PORTFOLIO_URL}\">Havola ↗</a>\n"
-        f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">{CHANNEL_NAME}</a> (@hasanboy_dev)  •  👤 <b>@{OWNER_USERNAME}</b>\n\n"
-        f"👇 Quyidagi menyudan kerakli bo'limni tanlang:"
+        f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">@hasanboy_dev</a>  •  👤 @{OWNER_USERNAME}\n\n"
+        f"👇 <i>Kerakli bo'limni pastdagi menyudan tanlang:</i>"
     )
 
     if PROFILE_PHOTO_PATH.exists():
@@ -424,7 +442,10 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
 @router.message(F.text == "❌ Bekor qilish")
 async def cancel_any_state(message: Message, state: FSMContext) -> None:
     await state.clear()
-    await message.answer("↩️ Amal bekor qilindi. Asosiy menyudasiz.", reply_markup=main_menu_kb(message.from_user.id))
+    await message.answer(
+        "↩️ <b>Amal bekor qilindi</b>\n\n<i>Asosiy menyuga qaytdingiz.</i>",
+        reply_markup=main_menu_kb(message.from_user.id),
+    )
 
 
 @router.message(Command("portfolio"))
@@ -432,11 +453,23 @@ async def cancel_any_state(message: Message, state: FSMContext) -> None:
 async def show_portfolio(message: Message) -> None:
     db.upsert_user(message.from_user.id, message.from_user.full_name, message.from_user.username)
     text = (
-        f"🌐 <b>Hasanboy Homidjonov — Rasmiy Portfolio</b>\n\n"
-        f"• <b>Stack:</b> React 19, Next.js 15, TypeScript, Node.js, Python (FastAPI, Aiogram), PostgreSQL, MySQL, Docker\n"
-        f"• <b>Loyihalar:</b> Blogify (React Admin), SutHACCP IoT, Writing Master AI, SmartHR AI, FileMaster Bot va 20+ jonli loyihalar\n"
-        f"• <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">{CHANNEL_NAME}</a> (@hasanboy_dev • 2,700+ obunachi)\n"
-        f"• <b>Aloqa:</b> @{OWNER_USERNAME} | +998 77 459 77 50"
+        f"🌐 <b>Hasanboy | Dev — Portfolio</b>\n"
+        f"<i>Full-Stack Web &amp; Telegram Bot Developer</i>\n\n"
+        f"<blockquote>🛠 <b>Texnologiyalar:</b>\n"
+        f"• <b>Frontend:</b> React 19, Next.js 15, TypeScript\n"
+        f"• <b>Backend:</b> Node.js, Python (FastAPI, Aiogram)\n"
+        f"• <b>Baza &amp; Infra:</b> PostgreSQL, MySQL, Docker</blockquote>\n\n"
+        f"<blockquote>🚀 <b>Tanlangan loyihalar (20+ jonli):</b>\n"
+        f"• <b>Blogify</b> — React Blog &amp; Admin Panel\n"
+        f"• <b>SutHACCP IoT</b> — Real-vaqt sensor monitoring\n"
+        f"• <b>Writing Master AI</b> — IELTS &amp; AI platforma\n"
+        f"• <b>SmartHR AI</b> — Rekruting tizimi &amp; Bot\n"
+        f"• <b>FileMaster Bot</b> — PDF / DOCX / ZIP / OCR</blockquote>\n\n"
+        f"<blockquote>📬 <b>Rasmiy sahifalar va aloqa:</b>\n"
+        f"• 📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">@hasanboy_dev</a> (2,700+ obunachi)\n"
+        f"• 👤 <b>Telegram:</b> @{OWNER_USERNAME}\n"
+        f"• 📱 <b>Telefon:</b> <code>+998 77 459 77 50</code></blockquote>\n\n"
+        f"👇 <i>Kerakli havolani tanlang:</i>"
     )
     await message.answer(text, reply_markup=portfolio_links_kb())
 
@@ -451,8 +484,9 @@ async def start_order_cmd(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(OrderStates.choosing_category)
     await message.answer(
-        "📝 <b>Yangi taklif yoki buyurtma yuborish</b>\n\n"
-        "Qaysi yo'nalish bo'yicha murojaat qilyapsiz? Tanlang:",
+        "📝 <b>Taklif yoki buyurtma yuborish</b>\n\n"
+        "Qaysi yo'nalish bo'yicha murojaat qilyapsiz?\n"
+        "<i>Quyidan kerakli bo'limni tanlang:</i>",
         reply_markup=categories_kb(),
     )
 
@@ -462,7 +496,9 @@ async def start_order_cb(cb: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(OrderStates.choosing_category)
     await cb.message.answer(
-        "📝 <b>Yangi taklif yoki buyurtma yuborish</b>\n\nYo'nalishni tanlang:",
+        "📝 <b>Taklif yoki buyurtma yuborish</b>\n\n"
+        "Qaysi yo'nalish bo'yicha murojaat qilyapsiz?\n"
+        "<i>Quyidan kerakli bo'limni tanlang:</i>",
         reply_markup=categories_kb(),
     )
     await cb.answer()
@@ -473,7 +509,7 @@ async def pick_order_category(cb: CallbackQuery, state: FSMContext) -> None:
     key = cb.data.split(":", 1)[1]
     if key == "cancel":
         await state.clear()
-        await cb.message.edit_text("❌ Buyurtma yuborish bekor qilindi.")
+        await cb.message.edit_text("❌ <b>Buyurtma yuborish bekor qilindi.</b>")
         await cb.answer()
         return
 
@@ -481,10 +517,11 @@ async def pick_order_category(cb: CallbackQuery, state: FSMContext) -> None:
     await state.update_data(category=category)
     await state.set_state(OrderStates.entering_message)
     await cb.message.edit_text(
-        f"📂 Yo'nalish: <b>{category}</b>\n\n"
-        f"📝 Endi taklifingiz yoki buyurtmangiz tafsilotlarini yozib yuboring:"
+        f"<blockquote>📂 <b>Yo'nalish:</b> {html.escape(_clean_cat_title(category))}</blockquote>\n\n"
+        f"📝 <b>Tafsilotlarni yozib yuboring</b>\n"
+        f"<i>Loyiha maqsadi, funksiyalar yoki taklifingizni erkin yozishingiz mumkin.</i>"
     )
-    await cb.message.answer("👇 Xabaringizni yozing:", reply_markup=cancel_kb())
+    await cb.message.answer("👇 Xabaringizni kiriting:", reply_markup=cancel_kb())
     await cb.answer()
 
 
@@ -498,8 +535,9 @@ async def receive_order_message(message: Message, state: FSMContext) -> None:
     await state.update_data(order_text=text)
     await state.set_state(OrderStates.choosing_contact)
     await message.answer(
-        "📞 <b>Siz bilan qaysi usulda bog'lanaylik?</b>\n"
-        "Telefon raqam, Telegram @username yoki Email manzilingizni tanlang:",
+        "📞 <b>Aloqa usulini tanlang</b>\n\n"
+        "Siz bilan qaysi usulda bog'lanish qulay?\n"
+        "<i>Telefon raqam, Telegram yoki Email tanlang:</i>",
         reply_markup=contact_method_kb(),
     )
 
@@ -509,8 +547,8 @@ async def pick_contact_method(cb: CallbackQuery, state: FSMContext) -> None:
     method = cb.data.split(":", 1)[1]
     if method == "cancel":
         await state.clear()
-        await cb.message.edit_text("❌ Bekor qilindi.")
-        await cb.message.answer("Asosiy menyu:", reply_markup=main_menu_kb(cb.from_user.id))
+        await cb.message.edit_text("❌ <b>Amal bekor qilindi.</b>")
+        await cb.message.answer("<i>Asosiy menyu:</i>", reply_markup=main_menu_kb(cb.from_user.id))
         await cb.answer()
         return
 
@@ -523,16 +561,27 @@ async def pick_contact_method(cb: CallbackQuery, state: FSMContext) -> None:
             await cb.answer("Yuborildi!")
             return
         await state.set_state(OrderStates.entering_contact_value)
-        await cb.message.edit_text("✈️ Sizda Telegram username o'rnatilmagan ekan. Iltimos, Telegram @username yoki telefon raqamingizni yozing:")
+        await cb.message.edit_text(
+            "✈️ <b>Aloqa ma'lumoti</b>\n\n"
+            "Hisobingizda Telegram <code>@username</code> o'rnatilmagan ekan.\n"
+            "<i>Iltimos, telefon raqamingiz yoki boshqa aloqa manzilingizni yozing:</i>"
+        )
         await cb.answer()
         return
 
     await state.set_state(OrderStates.entering_contact_value)
     if method == "phone":
-        await cb.message.edit_text("📱 Telefon raqamingizni yuboring (masalan: <code>+998 90 123 45 67</code>) yoki pastdagi tugmani bosing:")
+        await cb.message.edit_text(
+            "📱 <b>Telefon raqamingizni yuboring</b>\n\n"
+            "Pastdagi <b>«📱 Raqamni ulashish»</b> tugmasini bosing\n"
+            "yoki qo'lda yozing: <code>+998 90 123 45 67</code>"
+        )
         await cb.message.answer("👇 Tugmani bosing yoki raqam yozing:", reply_markup=phone_share_kb())
     elif method == "email":
-        await cb.message.edit_text("✉️ Email manzilingizni yozib yuboring (masalan: <code>name@gmail.com</code>):")
+        await cb.message.edit_text(
+            "✉️ <b>Email manzilingizni yuboring</b>\n\n"
+            "Namuna: <code>name@gmail.com</code>"
+        )
         await cb.message.answer("👇 Email manzilingizni kiriting:", reply_markup=cancel_kb())
     await cb.answer()
 
@@ -553,7 +602,7 @@ async def receive_contact_value(message: Message, state: FSMContext) -> None:
             await message.answer("⚠️ Iltimos, aloqa ma'lumotingizni kiriting.")
             return
         if ctype == "email" and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", cval):
-            await message.answer("⚠️ Email manzili noto'g'ri formatda. Masalan: <code>ali@gmail.com</code>")
+            await message.answer("⚠️ <b>Email formati noto'g'ri</b>\n\nNamuna: <code>ali@gmail.com</code>")
             return
 
     await finalize_order_submission(message, message.from_user, state, ctype, cval)
@@ -585,11 +634,13 @@ async def finalize_order_submission(
 
     # Confirm to client
     await target_msg.answer(
-        f"✅ <b>Murojaatingiz muvaffaqiyatli yuborildi!</b>\n\n"
-        f"📌 <b>Murojaat raqami:</b> #{order_id}\n"
-        f"📂 <b>Yo'nalish:</b> {html.escape(category)}\n"
-        f"📞 <b>Aloqa:</b> <code>{html.escape(contact_value)}</code>\n\n"
-        f"Hasanboy tez orada murojaatingizni ko'rib chiqib, shu bot orqali yoki qoldirgan aloqa manzilingizga javob beradi! 🚀",
+        f"✅ <b>Murojaatingiz qabul qilindi!</b>\n\n"
+        f"<blockquote>"
+        f"📌 <b>Raqam:</b> #{order_id}\n"
+        f"📂 <b>Yo'nalish:</b> {html.escape(_clean_cat_title(category))}\n"
+        f"📞 <b>Aloqa:</b> <code>{html.escape(contact_value)}</code>"
+        f"</blockquote>\n\n"
+        f"Hasanboy tez orada murojaatingizni ko'rib chiqadi va shu bot orqali javob beradi 🚀",
         reply_markup=main_menu_kb(user.id),
     )
 
@@ -597,7 +648,7 @@ async def finalize_order_submission(
     order = db.get_order(order_id)
     if order:
         bot = target_msg.bot
-        notif_text = "🔔 <b>YANGI MUROJAAT / BUYURTMA KELDI!</b>\n\n" + format_order_card(order)
+        notif_text = "🔔 <b>Yangi murojaat keldi!</b>\n\n" + format_order_card(order)
         for admin_id in get_notify_recipients():
             try:
                 await bot.send_message(
@@ -620,7 +671,10 @@ async def quick_contact_start(message: Message, state: FSMContext) -> None:
     await state.set_state(QuickContactStates.entering_contact)
     await message.answer(
         "📞 <b>Bog'lanish uchun aloqa qoldirish</b>\n\n"
-        "📱 Pastdagi tugma orqali telefon raqamingizni ulashing yoki <b>raqam / @username / email</b> yozib yuboring:",
+        "<blockquote>Pastdagi tugma orqali raqamingizni ulashing yoki yozib yuboring:\n"
+        "• 📱 Telefon raqam\n"
+        "• ✈️ Telegram <code>@username</code>\n"
+        "• ✉️ Email manzil</blockquote>",
         reply_markup=phone_share_kb(),
     )
 
@@ -635,7 +689,7 @@ async def quick_contact_got_contact(message: Message, state: FSMContext) -> None
     else:
         cval = (message.text or "").strip()
         if not cval:
-            await message.answer("⚠️ Iltimos, telefon raqam, @username yoki email yuboring.")
+            await message.answer("⚠️ Iltimos, telefon raqam, <code>@username</code> yoki email yuboring.")
             return
         if "@" in cval and "." in cval and not cval.startswith("@"):
             ctype = "email"
@@ -647,7 +701,9 @@ async def quick_contact_got_contact(message: Message, state: FSMContext) -> None
     await state.update_data(category="📞 Bog'lanish So'rovi", contact_type=ctype, contact_value=cval)
     await state.set_state(QuickContactStates.entering_note)
     await message.answer(
-        "📝 Qisqacha nima masala bo'yicha bog'lanmoqchisiz? Yozib yuboring:",
+        "📝 <b>Qisqacha izoh qoldiring</b>\n\n"
+        "Nima masala bo'yicha bog'lanmoqchisiz?\n"
+        "<i>Bir-ikki jumlada yozib yuboring:</i>",
         reply_markup=cancel_kb(),
     )
 
@@ -676,7 +732,7 @@ async def direct_chat_start(message: Message, state: FSMContext) -> None:
     await state.set_state(DirectChatStates.entering_text)
     await message.answer(
         "💬 <b>Hasanboyga to'g'ridan-to'g'ri xabar</b>\n\n"
-        "Xabaringizni yozib yuboring — bot uni darhol Hasanboyga yetkazadi va javobi ham shu yerga keladi:",
+        "Xabaringizni yozib yuboring — bot uni darhol Hasanboyga yetkazadi va javobi ham shu yerga keladi.",
         reply_markup=cancel_kb(),
     )
 
@@ -696,14 +752,6 @@ async def direct_chat_send(message: Message, state: FSMContext) -> None:
 # ============================================================
 # USER'S OWN ORDERS STATUS (MODERN BLOCKQUOTE CARD UI)
 # ============================================================
-def _clean_cat_title(cat: str) -> str:
-    """Remove leading emoji from category to avoid double emojis."""
-    parts = cat.split(" ", 1)
-    if len(parts) == 2 and not parts[0][0].isalnum():
-        return parts[1].strip()
-    return cat.strip()
-
-
 def render_user_orders_view(user_id: int, filter_mode: str = "all") -> tuple[str, InlineKeyboardMarkup]:
     all_orders = db.get_user_orders(user_id, limit=25)
     total_cnt = len(all_orders)
@@ -745,26 +793,24 @@ def render_user_orders_view(user_id: int, filter_mode: str = "all") -> tuple[str
 
     if not all_orders:
         text = (
-            "📭 <b>Mening murojaatlarim</b>\n"
-            "━━━━━━━━━━━━━━━━━━━━\n"
-            "Sizda hali yuborilgan buyurtma yoki takliflar yo'q.\n\n"
-            "👇 Quyidagi tugma orqali birinchi murojaatingizni yuborishingiz mumkin:"
+            "📭 <b>Mening murojaatlarim</b>\n\n"
+            "<blockquote>Sizda hali yuborilgan buyurtma yoki takliflar yo'q.</blockquote>\n\n"
+            "👇 <i>Birinchi murojaatingizni yuborish uchun pastdagi tugmani bosing:</i>"
         )
         return text, kb
 
     header = (
-        f"📬 <b>MENING MUROJAATLARIM</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"📬 <b>Mening murojaatlarim</b>\n\n"
         f"📊 Jami: <b>{total_cnt}</b>  •  ⏳ Jarayonda: <b>{active_cnt}</b>  •  ✅ Bajarilgan: <b>{done_cnt}</b>\n"
         f"<i>{section_label}</i>\n"
     )
 
     if not shown:
-        return header + "\n<i>Bu bo'limda hozircha murojaat yo'q.</i>", kb
+        return header + "\n<blockquote><i>Bu bo'limda hozircha murojaat yo'q.</i></blockquote>", kb
 
     status_ui = {
         "unread": ("🟡", "KO'RIB CHIQILMOQDA"),
-        "pending": ("🔵", "JARAYONDA (KO'RILDI)"),
+        "pending": ("🔵", "JARAYONDA"),
         "done": ("✅", "BAJARILGAN"),
     }
 
@@ -781,14 +827,14 @@ def render_user_orders_view(user_id: int, filter_mode: str = "all") -> tuple[str
         reply_part = ""
         if o["admin_reply"]:
             rep_snip = o["admin_reply"][:110] + ("..." if len(o["admin_reply"]) > 110 else "")
-            reply_part = f"\n💬 <b>Hasanboy javobi:</b> <i>{html.escape(rep_snip)}</i>"
+            reply_part = f"\n\n💬 <b>Hasanboy javobi:</b>\n<i>{html.escape(rep_snip)}</i>"
 
         card = (
             f"<blockquote>"
-            f"<b>#{o['id']}</b>  |  {icon} <b>{label}</b>\n"
-            f"📌 <b>{html.escape(cat_clean)}</b>\n"
-            f"📝 {html.escape(snippet)}"
-            f"{reply_part}\n"
+            f"<b>#{o['id']}</b>  •  {icon} <b>{label}</b>\n"
+            f"📂 <b>{html.escape(cat_clean)}</b>\n\n"
+            f"{html.escape(snippet)}"
+            f"{reply_part}\n\n"
             f"{time_line}"
             f"</blockquote>"
         )
@@ -871,7 +917,8 @@ async def adm_list_orders(cb: CallbackQuery) -> None:
             inline_keyboard=[[InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")]]
         )
         await cb.message.edit_text(
-            f"<b>{titles.get(mode, 'Buyurtmalar')}</b>\n\n🎉 Hozircha bu bo'limda buyurtma yo'q!",
+            f"<b>{titles.get(mode, 'Buyurtmalar')}</b>\n\n"
+            f"<blockquote>🎉 Hozircha bu bo'limda buyurtma yo'q.</blockquote>",
             reply_markup=empty_kb,
         )
         await cb.answer()
@@ -881,18 +928,18 @@ async def adm_list_orders(cb: CallbackQuery) -> None:
     for o in orders:
         icon = "🆕" if o["status"] == "unread" else ("⏳" if o["status"] == "pending" else "✅")
         short_name = (o["user_name"] or "Mijoz")[:16]
-        short_cat = o["category"].split(" ", 1)[-1][:18]
+        short_cat = _clean_cat_title(o["category"])[:18]
         kb_rows.append([
             InlineKeyboardButton(
-                text=f"{icon} #{o['id']} | {short_name} — {short_cat}",
+                text=f"{icon} #{o['id']}  •  {short_name} — {short_cat}",
                 callback_data=f"ord:view:{o['id']}:{mode}",
             )
         ])
     kb_rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
 
     await cb.message.edit_text(
-        f"<b>{titles.get(mode, 'Buyurtmalar')}</b> ({len(orders)} ta)\n\n"
-        f"Batafsil ko'rish, bajarildi deb belgilash yoki javob yozish uchun birini tanlang:",
+        f"<b>{titles.get(mode, 'Buyurtmalar')}</b>  •  <code>{len(orders)} ta</code>\n\n"
+        f"<i>Batafsil ko'rish, statusni o'zgartirish yoki javob yozish uchun birini tanlang:</i>",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows),
     )
     await cb.answer()
@@ -945,15 +992,14 @@ async def adm_mark_done(cb: CallbackQuery) -> None:
             await cb.bot.send_message(
                 chat_id=order["user_id"],
                 text=(
-                    f"🎉 <b>BUYURTMANGIZ BAJARILDI!</b>\n"
-                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"🎉 <b>Buyurtmangiz bajarildi!</b>\n\n"
                     f"<blockquote>"
-                    f"<b>#{order_id}</b>  |  ✅ <b>BAJARILGAN</b>\n"
-                    f"📌 <b>{html.escape(cat_clean)}</b>\n"
-                    f"📝 {html.escape(snippet)}\n"
+                    f"<b>#{order_id}</b>  •  ✅ <b>BAJARILGAN</b>\n"
+                    f"📂 <b>{html.escape(cat_clean)}</b>\n\n"
+                    f"{html.escape(snippet)}\n\n"
                     f"🏁 Yakunlangan: <code>{order['updated_at']}</code>"
-                    f"</blockquote>\n"
-                    f"Hamkorlik uchun katta rahmat! Yana loyiha yoki savol bo'lsa bemalol murojaat qiling 🚀"
+                    f"</blockquote>\n\n"
+                    f"Hamkorlik uchun katta rahmat! Yana loyiha yoki savol bo'lsa, bemalol murojaat qiling 🚀"
                 ),
                 reply_markup=done_kb,
             )
@@ -1011,8 +1057,9 @@ async def adm_start_reply(cb: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(AdminStates.replying_order)
     await state.update_data(reply_order_id=order_id, reply_user_id=order["user_id"])
     await cb.message.answer(
-        f"✉️ <b>Murojaat #{order_id} egasiga ({html.escape(order['user_name'])}) javob yozing:</b>\n"
-        f"<i>Matn, rasm yoki fayl yuborishingiz mumkin.</i>",
+        f"✉️ <b>Javob yozish</b>  •  <code>#{order_id}</code>\n\n"
+        f"👤 Qabul qiluvchi: <b>{html.escape(order['user_name'])}</b>\n"
+        f"<i>Matn, rasm yoki fayl yuborishingiz mumkin:</i>",
         reply_markup=cancel_kb(),
     )
     await cb.answer()
@@ -1032,20 +1079,31 @@ async def adm_send_reply(message: Message, state: FSMContext) -> None:
     reply_text = (message.text or message.caption or "[Media fayl]").strip()
 
     try:
-        header = f"📩 <b>Hasanboy sizning #{order_id} murojaatingizga javob yubordi:</b>\n━━━━━━━━━━━━━━━━━━━━\n"
         if message.text:
-            await message.bot.send_message(chat_id=target_uid, text=header + html.escape(message.text))
+            await message.bot.send_message(
+                chat_id=target_uid,
+                text=(
+                    f"📩 <b>Hasanboydan javob</b>  •  <code>#{order_id}</code>\n\n"
+                    f"<blockquote>{html.escape(message.text)}</blockquote>\n\n"
+                    f"<i>Yana savolingiz bo'lsa, bemalol shu yerga yozishingiz mumkin.</i>"
+                ),
+            )
         else:
-            await message.bot.send_message(chat_id=target_uid, text=header.strip())
+            await message.bot.send_message(
+                chat_id=target_uid,
+                text=f"📩 <b>Hasanboydan javob</b>  •  <code>#{order_id}</code>",
+            )
             await message.copy_to(chat_id=target_uid)
         db.save_order_reply(order_id, reply_text, uid)
         await message.answer(
-            f"✅ Javobingiz mijozga (<code>{target_uid}</code>) muvaffaqiyatli yuborildi!",
+            f"✅ <b>Javob yuborildi!</b>\n\n"
+            f"📌 Murojaat: <code>#{order_id}</code>  •  👤 ID: <code>{target_uid}</code>",
             reply_markup=main_menu_kb(uid),
         )
     except Exception as e:
         await message.answer(
-            f"❌ Mijozga yuborib bo'lmadi (botni bloklagan bo'lishi mumkin): <code>{html.escape(str(e))}</code>",
+            f"❌ <b>Mijozga yuborib bo'lmadi</b>\n\n"
+            f"<i>Botni bloklagan bo'lishi mumkin:</i> <code>{html.escape(str(e))}</code>",
             reply_markup=main_menu_kb(uid),
         )
     await state.clear()
@@ -1060,9 +1118,9 @@ async def adm_broadcast_start(cb: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(AdminStates.broadcast_message)
     total = db.get_stats()["users"]
     await cb.message.answer(
-        f"📢 <b>Hammaga xabar yuborish (Broadcast)</b>\n"
-        f"Jami qabul qiluvchilar: <b>{total}</b> nafar foydalanuvchi.\n\n"
-        f"Yubormoqchi bo'lgan xabaringizni kiriting (matn, rasm, video yoki fayl):",
+        f"📢 <b>Hammaga xabar yuborish</b>\n\n"
+        f"<blockquote>👥 Qabul qiluvchilar: <b>{total} nafar</b></blockquote>\n\n"
+        f"<i>Yubormoqchi bo'lgan xabaringizni kiriting (matn, rasm, video yoki fayl):</i>",
         reply_markup=cancel_kb(),
     )
     await cb.answer()
@@ -1079,7 +1137,7 @@ async def adm_broadcast_exec(message: Message, state: FSMContext) -> None:
     await state.clear()
     users = db.get_all_users()
     sent, failed = 0, 0
-    progress_msg = await message.answer(f"⏳ Xabar yuborilmoqda... (0 / {len(users)})")
+    progress_msg = await message.answer(f"⏳ <b>Xabar yuborilmoqda...</b> (0 / {len(users)})")
 
     for idx, u in enumerate(users, 1):
         try:
@@ -1091,11 +1149,13 @@ async def adm_broadcast_exec(message: Message, state: FSMContext) -> None:
             await asyncio.sleep(0.6)
 
     await progress_msg.edit_text(
-        f"📢 <b>Broadcast yakunlandi!</b>\n\n"
-        f"✅ Muvaffaqiyatli yuborildi: <b>{sent}</b>\n"
+        f"📢 <b>Xabar yuborish yakunlandi</b>\n\n"
+        f"<blockquote>"
+        f"✅ Yuborildi: <b>{sent}</b>\n"
         f"❌ Yuborilmadi (bloklagan): <b>{failed}</b>"
+        f"</blockquote>"
     )
-    await message.answer("Asosiy menyu:", reply_markup=main_menu_kb(uid))
+    await message.answer("<i>Asosiy menyu:</i>", reply_markup=main_menu_kb(uid))
 
 
 # ---------------- DIRECT MESSAGE TO SPECIFIC USER ----------------
@@ -1117,8 +1177,8 @@ async def adm_direct_menu(cb: CallbackQuery, state: FSMContext) -> None:
         ])
     rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
     await cb.message.edit_text(
-        "🎯 <b>Aniq foydalanuvchiga xabar yuborish</b>\n\n"
-        "Ro'yxatdan tanlang yoki foydalanuvchining <b>Telegram ID</b> yoxud <b>@username</b> ini yozib yuboring:",
+        "🎯 <b>Aniq foydalanuvchiga xabar</b>\n\n"
+        "Ro'yxatdan tanlang yoki foydalanuvchining <b>Telegram ID</b> yoxud <code>@username</code> ini yozib yuboring:",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
     )
     await cb.answer()
@@ -1135,7 +1195,9 @@ async def adm_pick_direct_user(cb: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(AdminStates.direct_user_message)
     await state.update_data(direct_target_id=target_id, direct_target_name=name)
     await cb.message.answer(
-        f"✉️ <b>{html.escape(name)}</b> (<code>{target_id}</code>) uchun xabaringizni yuboring (matn/rasm/fayl):",
+        f"✉️ <b>Shaxsiy xabar yuborish</b>\n\n"
+        f"👤 Qabul qiluvchi: <b>{html.escape(name)}</b> (<code>{target_id}</code>)\n"
+        f"<i>Matn, rasm yoki fayl yuboring:</i>",
         reply_markup=cancel_kb(),
     )
     await cb.answer()
@@ -1145,7 +1207,7 @@ async def adm_pick_direct_user(cb: CallbackQuery, state: FSMContext) -> None:
 async def adm_direct_target_typed(message: Message, state: FSMContext) -> None:
     q = (message.text or "").strip()
     if not q:
-        await message.answer("⚠️ Telegram ID yoki @username kiriting.")
+        await message.answer("⚠️ Telegram ID yoki <code>@username</code> kiriting.")
         return
     found = db.find_user(q)
     if found:
@@ -1155,13 +1217,15 @@ async def adm_direct_target_typed(message: Message, state: FSMContext) -> None:
         target_id = int(q)
         name = f"ID {target_id}"
     else:
-        await message.answer("❌ Foydalanuvchi topilmadi. Aniq Telegram ID yoki botga kirgan @username kiriting:")
+        await message.answer("❌ Foydalanuvchi topilmadi.\n<i>Aniq Telegram ID yoki botga kirgan @username kiriting:</i>")
         return
 
     await state.set_state(AdminStates.direct_user_message)
     await state.update_data(direct_target_id=target_id, direct_target_name=name)
     await message.answer(
-        f"✉️ <b>{html.escape(name)}</b> (<code>{target_id}</code>) uchun xabaringizni yuboring:",
+        f"✉️ <b>Shaxsiy xabar yuborish</b>\n\n"
+        f"👤 Qabul qiluvchi: <b>{html.escape(name)}</b> (<code>{target_id}</code>)\n"
+        f"<i>Xabaringizni yuboring:</i>",
         reply_markup=cancel_kb(),
     )
 
@@ -1179,19 +1243,25 @@ async def adm_direct_send_exec(message: Message, state: FSMContext) -> None:
     await state.clear()
 
     try:
-        header = "📩 <b>Hasanboydan shaxsiy xabar:</b>\n━━━━━━━━━━━━━━━━━━━━\n"
         if message.text:
-            await message.bot.send_message(chat_id=target_id, text=header + html.escape(message.text))
+            await message.bot.send_message(
+                chat_id=target_id,
+                text=(
+                    f"📩 <b>Hasanboydan shaxsiy xabar</b>\n\n"
+                    f"<blockquote>{html.escape(message.text)}</blockquote>"
+                ),
+            )
         else:
-            await message.bot.send_message(chat_id=target_id, text=header.strip())
+            await message.bot.send_message(chat_id=target_id, text="📩 <b>Hasanboydan shaxsiy xabar</b>")
             await message.copy_to(chat_id=target_id)
         await message.answer(
-            f"✅ Xabar <b>{html.escape(target_name)}</b> (<code>{target_id}</code>) ga yuborildi!",
+            f"✅ <b>Xabar yuborildi!</b>\n\n"
+            f"👤 <b>{html.escape(target_name)}</b> (<code>{target_id}</code>)",
             reply_markup=main_menu_kb(uid),
         )
     except Exception as e:
         await message.answer(
-            f"❌ Yuborib bo'lmadi: <code>{html.escape(str(e))}</code>",
+            f"❌ <b>Yuborib bo'lmadi:</b> <code>{html.escape(str(e))}</code>",
             reply_markup=main_menu_kb(uid),
         )
 
@@ -1203,15 +1273,24 @@ async def adm_users_list(cb: CallbackQuery) -> None:
         await cb.answer("⛔ Ruxsat yo'q!", show_alert=True)
         return
     page = int(cb.data.split(":")[2])
-    per_page = 12
+    per_page = 10
     all_users = db.get_all_users()
     chunk = all_users[page * per_page : (page + 1) * per_page]
 
-    lines = [f"👥 <b>Foydalanuvchilar ro'yxati</b> (Jami: {len(all_users)})\n"]
+    user_rows = []
     for i, u in enumerate(chunk, page * per_page + 1):
-        uname = f"@{u['username']}" if u["username"] else "—"
-        extra = f" | 📱 {u['phone']}" if u["phone"] else (f" | ✉️ {u['email']}" if u["email"] else "")
-        lines.append(f"{i}. <b>{html.escape(u['full_name'])}</b> ({html.escape(uname)}) — <code>{u['user_id']}</code>{html.escape(extra)}")
+        uname = f"@{u['username']}" if u["username"] else "username yo'q"
+        extra = f"  •  📱 {u['phone']}" if u["phone"] else (f"  •  ✉️ {u['email']}" if u["email"] else "")
+        user_rows.append(
+            f"<b>{i}. {html.escape(u['full_name'])}</b> ({html.escape(uname)})\n"
+            f"   🆔 <code>{u['user_id']}</code>{html.escape(extra)}"
+        )
+
+    body = "\n\n".join(user_rows) if user_rows else "<i>Hozircha foydalanuvchilar yo'q.</i>"
+    text = (
+        f"👥 <b>Foydalanuvchilar</b>  •  <code>Jami: {len(all_users)}</code>\n\n"
+        f"<blockquote>{body}</blockquote>"
+    )
 
     nav_row = []
     if page > 0:
@@ -1223,7 +1302,7 @@ async def adm_users_list(cb: CallbackQuery) -> None:
         kb_rows.append(nav_row)
     kb_rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
 
-    await cb.message.edit_text("\n".join(lines), reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows))
+    await cb.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows))
     await cb.answer()
 
 
@@ -1250,11 +1329,13 @@ async def owner_admins_menu(cb: CallbackQuery) -> None:
     rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
 
     text = (
-        f"🛡️ <b>Adminlarni Boshqarish (Faqat Ega)</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"👑 Asosiy Ega: <b>Hasanboy</b> (<code>{OWNER_ID}</code>)\n"
-        f"🛡️ Qo'shimcha adminlar: <b>{len(admins)}</b> ta\n\n"
-        f"<i>Har bir adminning huquqlarini alohida cheklashingiz yoki adminlikdan olishingiz mumkin:</i>"
+        f"🛡️ <b>Adminlarni boshqarish</b>\n"
+        f"<i>Faqat bot egasi uchun</i>\n\n"
+        f"<blockquote>"
+        f"👑 <b>Asosiy Ega:</b> Hasanboy (<code>{OWNER_ID}</code>)\n"
+        f"🛡️ <b>Qo'shimcha adminlar:</b> {len(admins)} ta"
+        f"</blockquote>\n\n"
+        f"<i>Huquqlarni sozlash yoki adminlikdan olish uchun adminni tanlang:</i>"
     )
     await cb.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
     await cb.answer()
@@ -1268,8 +1349,9 @@ async def owner_add_admin_start(cb: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(AdminStates.adding_admin)
     await cb.message.answer(
         "➕ <b>Yangi admin qo'shish</b>\n\n"
-        "Qo'shmoqchi bo'lgan odamning <b>Telegram ID</b> raqamini yozing "
-        "yoki uning birorta xabarini shu yerga <b>Forward</b> qiling:",
+        "<blockquote>Qo'shmoqchi bo'lgan foydalanuvchining:\n"
+        "• 🆔 <b>Telegram ID</b> raqamini yozing\n"
+        "• yoki uning xabarini shu yerga <b>Forward</b> qiling</blockquote>",
         reply_markup=cancel_kb(),
     )
     await cb.answer()
@@ -1304,7 +1386,7 @@ async def owner_add_admin_exec(message: Message, state: FSMContext) -> None:
                 new_uname = u["username"] or ""
 
     if not new_id:
-        await message.answer("❌ Foydalanuvchi topilmadi. Aniq raqamli Telegram ID yuboring yoki xabarini Forward qiling:")
+        await message.answer("❌ Foydalanuvchi topilmadi.\n<i>Aniq raqamli Telegram ID yuboring yoki xabarini Forward qiling:</i>")
         return
 
     if new_id == OWNER_ID:
@@ -1320,9 +1402,9 @@ async def owner_add_admin_exec(message: Message, state: FSMContext) -> None:
         await message.bot.send_message(
             chat_id=new_id,
             text=(
-                "🛡️ <b>Tabriklaymiz!</b>\n"
-                "Hasanboy sizni <b>Hasanboy | Dev</b> botiga admin qilib tayinladi.\n"
-                "Admin panelni ochish uchun /admin buyrug'ini yuboring."
+                "🛡️ <b>Tabriklaymiz!</b>\n\n"
+                "<blockquote>Hasanboy sizni <b>Hasanboy | Dev</b> botiga admin qilib tayinladi.\n"
+                "Admin panelni ochish uchun /admin buyrug'ini yuboring.</blockquote>"
             ),
             reply_markup=main_menu_kb(new_id),
         )
@@ -1330,8 +1412,9 @@ async def owner_add_admin_exec(message: Message, state: FSMContext) -> None:
         pass
 
     await message.answer(
-        f"✅ <b>{html.escape(new_name)}</b> (<code>{new_id}</code>) admin qilib qo'shildi!\n"
-        f"Quyidan uning huquqlarini cheklashingiz yoki sozlashingiz mumkin:",
+        f"✅ <b>Yangi admin qo'shildi!</b>\n\n"
+        f"<blockquote>👤 <b>{html.escape(new_name)}</b> (<code>{new_id}</code>)</blockquote>\n\n"
+        f"<i>Quyidan uning huquqlarini cheklashingiz yoki sozlashingiz mumkin:</i>",
         reply_markup=admin_detail_kb(new_id),
     )
 
@@ -1346,13 +1429,15 @@ async def owner_edit_admin(cb: CallbackQuery) -> None:
     if not adm:
         await cb.answer("❌ Admin topilmadi", show_alert=True)
         return
-    uname = f"@{adm['username']}" if adm["username"] else "yo'q"
+    uname = f"@{adm['username']}" if adm["username"] else "username yo'q"
     await cb.message.edit_text(
-        f"🛡️ <b>Admin Sozlamalari</b>\n"
-        f"👤 Ism: <b>{html.escape(adm['full_name'])}</b> ({html.escape(uname)})\n"
-        f"🆔 ID: <code>{adm['user_id']}</code>\n"
-        f"🕒 Qo'shilgan: {adm['added_at']}\n\n"
-        f"<i>Huquqni yoqish/cheklash uchun tugmani bosing:</i>",
+        f"🛡️ <b>Admin sozlamalari</b>\n\n"
+        f"<blockquote>"
+        f"👤 <b>Ism:</b> {html.escape(adm['full_name'])} ({html.escape(uname)})\n"
+        f"🆔 <b>ID:</b> <code>{adm['user_id']}</code>\n"
+        f"🕒 <b>Qo'shilgan:</b> <code>{adm['added_at']}</code>"
+        f"</blockquote>\n\n"
+        f"<i>Huquqni yoqish yoki cheklash uchun tugmalardan foydalaning:</i>",
         reply_markup=admin_detail_kb(target_id),
     )
     await cb.answer()
@@ -1475,14 +1560,14 @@ async def configure_bot_profile(bot: Bot) -> None:
             "Hasanboy Homidjonov — Full-Stack (React, Next.js, TypeScript, Node.js, Python) • Buyurtma & Aloqa boti 🚀"
         )
         await bot.set_my_description(
-            "👋 Salom! Men Hasanboy Homidjonovning rasmiy portfolio va buyurtma botiman.\n\n"
-            "🚀 Nimalar qila olasiz:\n"
-            "• Veb-sayt, React / Next.js platforma yoki Telegram AI bot buyurtma berish\n"
-            "• Hamkorlik, reklama yoki istalgan taklif yuborish\n"
-            "• Telefon raqam, Telegram yoki Email qoldirib bog'lanish\n"
-            "• Hasanboy bilan ikki tomonlama tezkor aloqa\n\n"
+            "👋 Salom! Men Hasanboy Homidjonovning rasmiy portfolio va aloqa botiman.\n\n"
+            "🚀 Bot orqali:\n"
+            "• Veb-sayt, React / Next.js va Telegram AI bot buyurtma berish\n"
+            "• Hamkorlik, reklama yoki ish taklifi yuborish\n"
+            "• Telefon, Telegram yoki Email qoldirib bog'lanish\n"
+            "• Hasanboy bilan ikki tomonlama tezkor aloqa qilish mumkin\n\n"
             f"🌐 Portfolio: {PORTFOLIO_URL}\n"
-            f"📢 Kanal: @hasanboy_dev • 👤 @{OWNER_USERNAME}"
+            f"📢 Kanal: @hasanboy_dev  •  👤 @{OWNER_USERNAME}"
         )
         # Barcha oddiy foydalanuvchilar uchun (/admin YO'Q!)
         await bot.set_my_commands(USER_COMMANDS, scope=BotCommandScopeDefault())
@@ -1514,7 +1599,10 @@ async def start_health_server() -> None:
 
 async def main() -> None:
     db.init_db()
-    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    bot = Bot(
+        token=BOT_TOKEN,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML, link_preview_is_disabled=True),
+    )
     dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(router)
 
