@@ -33,7 +33,9 @@ def init_db() -> None:
                 phone TEXT DEFAULT '',
                 email TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
-                last_active TEXT NOT NULL
+                last_active TEXT NOT NULL,
+                is_blocked INTEGER NOT NULL DEFAULT 0,
+                blocked_at TEXT DEFAULT ''
             );
 
             CREATE TABLE IF NOT EXISTS admins (
@@ -65,26 +67,63 @@ def init_db() -> None:
             );
             """
         )
+        # Safe migration for existing databases
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+        if "is_blocked" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN is_blocked INTEGER NOT NULL DEFAULT 0")
+        if "blocked_at" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN blocked_at TEXT DEFAULT ''")
 
 
 # ---------------- USERS ----------------
 
 def upsert_user(user_id: int, full_name: str, username: Optional[str]) -> None:
-    """Har bir Telegram user_id bazada qat'iy 1 marta saqlanadi (100 marta /start bossa ham 1 ta hisoblanadi)."""
+    """Har bir Telegram user_id bazada qat'iy 1 marta saqlanadi (100 marta kirsa ham 1 ta unikal foydalanuvchi)."""
     ts = now_uz()
     uname = (username or "").lstrip("@")
     with get_conn() as conn:
         conn.execute(
             """
-            INSERT INTO users (user_id, full_name, username, created_at, last_active)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO users (user_id, full_name, username, created_at, last_active, is_blocked, blocked_at)
+            VALUES (?, ?, ?, ?, ?, 0, '')
             ON CONFLICT(user_id) DO UPDATE SET
                 full_name = excluded.full_name,
                 username = excluded.username,
-                last_active = excluded.last_active
+                last_active = excluded.last_active,
+                is_blocked = 0,
+                blocked_at = ''
             """,
             (user_id, full_name or "Foydalanuvchi", uname, ts, ts),
         )
+
+
+def set_user_blocked(user_id: int, blocked: bool, full_name: str = "", username: Optional[str] = None) -> None:
+    """Foydalanuvchi botni bloklaganda yoki blokdan chiqarganda real vaqtda saqlaydi."""
+    ts = now_uz()
+    uname = (username or "").lstrip("@")
+    flag = 1 if blocked else 0
+    b_at = ts if blocked else ""
+    with get_conn() as conn:
+        existing = conn.execute("SELECT user_id FROM users WHERE user_id = ?", (user_id,)).fetchone()
+        if existing:
+            if full_name:
+                conn.execute(
+                    "UPDATE users SET is_blocked = ?, blocked_at = ?, full_name = ?, username = ? WHERE user_id = ?",
+                    (flag, b_at, full_name, uname, user_id),
+                )
+            else:
+                conn.execute(
+                    "UPDATE users SET is_blocked = ?, blocked_at = ? WHERE user_id = ?",
+                    (flag, b_at, user_id),
+                )
+        else:
+            conn.execute(
+                """
+                INSERT INTO users (user_id, full_name, username, created_at, last_active, is_blocked, blocked_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (user_id, full_name or f"ID {user_id}", uname, ts, ts, flag, b_at),
+            )
 
 
 def update_user_contact(user_id: int, contact_type: str, contact_value: str) -> None:
@@ -97,6 +136,19 @@ def update_user_contact(user_id: int, contact_type: str, contact_value: str) -> 
 
 def get_all_users() -> list[sqlite3.Row]:
     with get_conn() as conn:
+        return conn.execute("SELECT * FROM users ORDER BY last_active DESC").fetchall()
+
+
+def get_users_by_filter(mode: str = "all") -> list[sqlite3.Row]:
+    with get_conn() as conn:
+        if mode == "blocked":
+            return conn.execute(
+                "SELECT * FROM users WHERE is_blocked = 1 ORDER BY blocked_at DESC, last_active DESC"
+            ).fetchall()
+        if mode == "active":
+            return conn.execute(
+                "SELECT * FROM users WHERE is_blocked = 0 ORDER BY last_active DESC"
+            ).fetchall()
         return conn.execute("SELECT * FROM users ORDER BY last_active DESC").fetchall()
 
 
@@ -321,12 +373,16 @@ def save_order_reply(order_id: int, reply_text: str, handled_by: int) -> None:
 def get_stats() -> dict:
     with get_conn() as conn:
         total_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        blocked_users = conn.execute("SELECT COUNT(*) FROM users WHERE is_blocked = 1").fetchone()[0]
+        active_users = total_users - blocked_users
         unread = conn.execute("SELECT COUNT(*) FROM orders WHERE status = 'unread'").fetchone()[0]
         pending = conn.execute("SELECT COUNT(*) FROM orders WHERE status = 'pending'").fetchone()[0]
         done = conn.execute("SELECT COUNT(*) FROM orders WHERE status = 'done'").fetchone()[0]
         admins_count = conn.execute("SELECT COUNT(*) FROM admins").fetchone()[0]
         return {
             "users": total_users,
+            "active_users": active_users,
+            "blocked_users": blocked_users,
             "unread": unread,
             "pending": pending,
             "active": unread + pending,

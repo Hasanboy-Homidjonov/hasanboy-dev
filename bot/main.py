@@ -15,6 +15,7 @@ from typing import Optional
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiogram.exceptions import TelegramForbiddenError
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -24,6 +25,7 @@ from aiogram.types import (
     BotCommandScopeChat,
     BotCommandScopeDefault,
     CallbackQuery,
+    ChatMemberUpdated,
     FSInputFile,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -319,8 +321,12 @@ def admin_panel_kb(user_id: int) -> InlineKeyboardMarkup:
         rows.append([
             InlineKeyboardButton(
                 text=f"👥 Foydalanuvchilar ({stats['users']})",
-                callback_data="adm:users:0",
-            )
+                callback_data="adm:users:all:0",
+            ),
+            InlineKeyboardButton(
+                text=f"🚫 Bloklaganlar ({stats['blocked_users']})",
+                callback_data="adm:users:blocked:0",
+            ),
         ])
 
     if is_owner(user_id):
@@ -480,7 +486,9 @@ def format_admin_home_text(user_id: int) -> str:
         f"<i>{role_label}  •  ❄️ 2027: {ny_short}</i>\n\n"
         f"<blockquote>"
         f"📊 <b>Umumiy holat:</b>\n\n"
-        f"• 👥 Foydalanuvchilar: <b>{stats['users']}</b>\n"
+        f"• 👥 Unikal foydalanuvchilar: <b>{stats['users']}</b>\n"
+        f"   ├ 🟢 Faol: <b>{stats['active_users']}</b>\n"
+        f"   └ 🚫 Botni bloklagan: <b>{stats['blocked_users']}</b>\n"
         f"• 🆕 O'qilmagan: <b>{stats['unread']}</b>\n"
         f"• ⏳ Jarayonda: <b>{stats['active']}</b>\n"
         f"• ✅ Bajarilgan (arxiv): <b>{stats['done']}</b>\n"
@@ -1169,26 +1177,8 @@ async def adm_quick_users_reply(message: Message, state: FSMContext) -> None:
         await message.answer("⛔ Ruxsat yo'q!", reply_markup=main_menu_kb(uid))
         return
     await state.clear()
-    all_users = db.get_all_users()
-    chunk = all_users[:10]
-    user_rows = []
-    for i, u in enumerate(chunk, 1):
-        uname = f"@{u['username']}" if u["username"] else "username yo'q"
-        extra = f"  •  📱 {u['phone']}" if u["phone"] else (f"  •  ✉️ {u['email']}" if u["email"] else "")
-        user_rows.append(
-            f"<b>{i}. {html.escape(u['full_name'])}</b> ({html.escape(uname)})\n"
-            f"   🆔 <code>{u['user_id']}</code>{html.escape(extra)}"
-        )
-    body = "\n\n".join(user_rows) if user_rows else "<i>Hozircha foydalanuvchilar yo'q.</i>"
-    kb_rows = []
-    if len(all_users) > 10:
-        kb_rows.append([InlineKeyboardButton(text="Keyingi ➡️", callback_data="adm:users:1")])
-    kb_rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
-    await message.answer(
-        f"👥 <b>Foydalanuvchilar</b>  •  <code>Jami: {len(all_users)}</code>\n\n"
-        f"<blockquote>{body}</blockquote>",
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows),
-    )
+    text, kb = render_admin_users_view("all", 0)
+    await message.answer(text, reply_markup=kb)
 
 
 @router.message(F.text == "🛡️ Adminlar")
@@ -1558,10 +1548,17 @@ async def adm_send_reply(message: Message, state: FSMContext) -> None:
             f"📌 Murojaat: <code>#{order_id}</code>  •  👤 ID: <code>{target_uid}</code>",
             reply_markup=main_menu_kb(uid),
         )
+    except TelegramForbiddenError:
+        db.set_user_blocked(target_uid, True)
+        await message.answer(
+            f"🚫 <b>Mijoz botni bloklagan!</b>\n\n"
+            f"👤 ID: <code>{target_uid}</code> bloklaganlar ro'yxatiga qo'shildi.",
+            reply_markup=main_menu_kb(uid),
+        )
     except Exception as e:
         await message.answer(
             f"❌ <b>Mijozga yuborib bo'lmadi</b>\n\n"
-            f"<i>Botni bloklagan bo'lishi mumkin:</i> <code>{html.escape(str(e))}</code>",
+            f"<i>Sabab:</i> <code>{html.escape(str(e))}</code>",
             reply_markup=main_menu_kb(uid),
         )
     await state.clear()
@@ -1601,6 +1598,11 @@ async def adm_broadcast_exec(message: Message, state: FSMContext) -> None:
         try:
             await message.copy_to(chat_id=u["user_id"])
             sent += 1
+            if u["is_blocked"]:
+                db.set_user_blocked(u["user_id"], False)
+        except TelegramForbiddenError:
+            db.set_user_blocked(u["user_id"], True)
+            failed += 1
         except Exception:
             failed += 1
         if idx % 20 == 0:
@@ -1717,6 +1719,13 @@ async def adm_direct_send_exec(message: Message, state: FSMContext) -> None:
             f"👤 <b>{html.escape(target_name)}</b> (<code>{target_id}</code>)",
             reply_markup=main_menu_kb(uid),
         )
+    except TelegramForbiddenError:
+        db.set_user_blocked(target_id, True)
+        await message.answer(
+            f"🚫 <b>{html.escape(target_name)}</b> (<code>{target_id}</code>) botni bloklagan!\n\n"
+            f"<i>Bloklaganlar ro'yxatida belgilandi.</i>",
+            reply_markup=main_menu_kb(uid),
+        )
     except Exception as e:
         await message.answer(
             f"❌ <b>Yuborib bo'lmadi:</b> <code>{html.escape(str(e))}</code>",
@@ -1724,44 +1733,110 @@ async def adm_direct_send_exec(message: Message, state: FSMContext) -> None:
         )
 
 
-# ---------------- USERS LIST ----------------
+# ---------------- USERS LIST (UNIQUE + ACTIVE + BLOCKED) ----------------
+def render_admin_users_view(mode: str = "all", page: int = 0) -> tuple[str, InlineKeyboardMarkup]:
+    if mode not in ("all", "active", "blocked"):
+        mode = "all"
+    stats = db.get_stats()
+    users = db.get_users_by_filter(mode)
+    per_page = 10
+    chunk = users[page * per_page : (page + 1) * per_page]
+
+    mode_titles = {
+        "all": ("👥 Barcha unikal foydalanuvchilar", stats["users"]),
+        "active": ("🟢 Faol foydalanuvchilar", stats["active_users"]),
+        "blocked": ("🚫 Botni bloklaganlar", stats["blocked_users"]),
+    }
+    title_text, total_in_mode = mode_titles[mode]
+
+    user_rows = []
+    for i, u in enumerate(chunk, page * per_page + 1):
+        is_blk = bool(u["is_blocked"])
+        st_icon = "🚫" if is_blk else "🟢"
+        uname = f"@{u['username']}" if u["username"] else "username yo'q"
+        extra = f"  •  📱 {u['phone']}" if u["phone"] else (f"  •  ✉️ {u['email']}" if u["email"] else "")
+        blk_line = f"\n   ⛔ Bloklagan: <code>{u['blocked_at']}</code>" if (is_blk and u["blocked_at"]) else ""
+        user_rows.append(
+            f"{st_icon} <b>{i}. {html.escape(u['full_name'])}</b> ({html.escape(uname)})\n"
+            f"   🆔 <code>{u['user_id']}</code>{html.escape(extra)}{blk_line}"
+        )
+
+    empty_msg = (
+        "<i>🎉 Hech kim botni bloklamagan!</i>"
+        if mode == "blocked"
+        else "<i>Hozircha foydalanuvchilar yo'q.</i>"
+    )
+    body = "\n\n".join(user_rows) if user_rows else empty_msg
+    text = (
+        f"<b>{title_text}</b>  •  <code>{total_in_mode} nafar</code>\n\n"
+        f"📊 Jami: <b>{stats['users']}</b>  •  🟢 Faol: <b>{stats['active_users']}</b>  •  🚫 Bloklagan: <b>{stats['blocked_users']}</b>\n\n"
+        f"<blockquote>{body}</blockquote>"
+    )
+
+    tab_row = [
+        InlineKeyboardButton(
+            text=("• " if mode == "all" else "") + f"👥 Barchasi ({stats['users']})",
+            callback_data="adm:users:all:0",
+        ),
+        InlineKeyboardButton(
+            text=("• " if mode == "active" else "") + f"🟢 Faol ({stats['active_users']})",
+            callback_data="adm:users:active:0",
+        ),
+    ]
+    blocked_row = [
+        InlineKeyboardButton(
+            text=("• " if mode == "blocked" else "") + f"🚫 Botni bloklaganlar ({stats['blocked_users']})",
+            callback_data="adm:users:blocked:0",
+        )
+    ]
+
+    kb_rows = [tab_row, blocked_row]
+    nav_row = []
+    if page > 0:
+        nav_row.append(InlineKeyboardButton(text="⬅️ Oldingi", callback_data=f"adm:users:{mode}:{page - 1}"))
+    if (page + 1) * per_page < len(users):
+        nav_row.append(InlineKeyboardButton(text="Keyingi ➡️", callback_data=f"adm:users:{mode}:{page + 1}"))
+    if nav_row:
+        kb_rows.append(nav_row)
+    kb_rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
+    return text, InlineKeyboardMarkup(inline_keyboard=kb_rows)
+
+
 @router.callback_query(F.data.startswith("adm:users:"))
 async def adm_users_list(cb: CallbackQuery) -> None:
     if not (has_perm(cb.from_user.id, "can_view_orders") or is_owner(cb.from_user.id)):
         await cb.answer("⛔ Ruxsat yo'q!", show_alert=True)
         return
-    page = int(cb.data.split(":")[2])
-    per_page = 10
-    all_users = db.get_all_users()
-    chunk = all_users[page * per_page : (page + 1) * per_page]
+    parts = cb.data.split(":")
+    if len(parts) >= 4:
+        mode = parts[2]
+        page = int(parts[3])
+    else:
+        mode = "all"
+        page = int(parts[2])
 
-    user_rows = []
-    for i, u in enumerate(chunk, page * per_page + 1):
-        uname = f"@{u['username']}" if u["username"] else "username yo'q"
-        extra = f"  •  📱 {u['phone']}" if u["phone"] else (f"  •  ✉️ {u['email']}" if u["email"] else "")
-        user_rows.append(
-            f"<b>{i}. {html.escape(u['full_name'])}</b> ({html.escape(uname)})\n"
-            f"   🆔 <code>{u['user_id']}</code>{html.escape(extra)}"
-        )
-
-    body = "\n\n".join(user_rows) if user_rows else "<i>Hozircha foydalanuvchilar yo'q.</i>"
-    text = (
-        f"👥 <b>Foydalanuvchilar</b>  •  <code>Jami: {len(all_users)}</code>\n\n"
-        f"<blockquote>{body}</blockquote>"
-    )
-
-    nav_row = []
-    if page > 0:
-        nav_row.append(InlineKeyboardButton(text="⬅️ Oldingi", callback_data=f"adm:users:{page - 1}"))
-    if (page + 1) * per_page < len(all_users):
-        nav_row.append(InlineKeyboardButton(text="Keyingi ➡️", callback_data=f"adm:users:{page + 1}"))
-    kb_rows = []
-    if nav_row:
-        kb_rows.append(nav_row)
-    kb_rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
-
-    await cb.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows))
+    text, kb = render_admin_users_view(mode, page)
+    try:
+        await cb.message.edit_text(text, reply_markup=kb)
+    except Exception:
+        pass
     await cb.answer()
+
+
+# ---------------- REAL-TIME BOT BLOCK / UNBLOCK TRACKER ----------------
+@router.my_chat_member()
+async def track_bot_block_status(event: ChatMemberUpdated) -> None:
+    """Foydalanuvchi botni bloklagan yoki qayta yoqqan zahoti bazada qayd etadi."""
+    if event.chat.type != "private":
+        return
+    user = event.from_user
+    new_status = event.new_chat_member.status
+    if new_status in ("kicked", "left"):
+        db.set_user_blocked(user.id, True, user.full_name, user.username)
+        logger.info("Foydalanuvchi botni blokladi: %s (@%s, ID=%s)", user.full_name, user.username, user.id)
+    elif new_status == "member":
+        db.set_user_blocked(user.id, False, user.full_name, user.username)
+        logger.info("Foydalanuvchi botni blokdan chiqardi: %s (@%s, ID=%s)", user.full_name, user.username, user.id)
 
 
 # ============================================================
@@ -2094,7 +2169,7 @@ async def main() -> None:
     await start_health_server()
 
     logger.info("Hasanboy | Dev Official Bot (@hasanboy_dev_bot) ishga tushdi! Owner ID: %s", OWNER_ID)
-    await dp.start_polling(bot)
+    await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
 
 
 if __name__ == "__main__":
