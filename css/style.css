@@ -6163,58 +6163,6 @@ body::before {
   to { transform: rotate(360deg); }
 }
 
-/* Header pastidagi nozik miltillovchi Yangi yil girlyandasi */
-.ny-garland {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 0 14px;
-  pointer-events: none;
-  overflow: hidden;
-  height: 10px;
-}
-
-.ny-bulb {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  opacity: 0.85;
-  will-change: opacity, transform;
-}
-
-.ny-b1 {
-  background: #fde047;
-  box-shadow: 0 0 8px 2px rgba(253, 224, 71, 0.75);
-  animation: nyTwinkle 2.4s ease-in-out infinite 0s;
-}
-
-.ny-b2 {
-  background: #38bdf8;
-  box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.75);
-  animation: nyTwinkle 2.4s ease-in-out infinite 0.6s;
-}
-
-.ny-b3 {
-  background: #34d399;
-  box-shadow: 0 0 8px 2px rgba(52, 211, 153, 0.75);
-  animation: nyTwinkle 2.4s ease-in-out infinite 1.2s;
-}
-
-.ny-b4 {
-  background: #fb7185;
-  box-shadow: 0 0 8px 2px rgba(251, 113, 133, 0.75);
-  animation: nyTwinkle 2.4s ease-in-out infinite 1.8s;
-}
-
-@keyframes nyTwinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.22); }
-}
-
 /* Bayramona promo lenta & jonli 2027 taymer */
 .ny-promo-ribbon {
   background: linear-gradient(90deg, rgba(14, 116, 144, 0.24) 0%, rgba(30, 58, 138, 0.32) 50%, rgba(16, 185, 129, 0.22) 100%) !important;
@@ -6253,10 +6201,6 @@ body::before {
     bottom: 18px;
     padding: 7px 11px;
     font-size: 0.72rem;
-  }
-
-  .ny-garland .ny-bulb:nth-child(even) {
-    display: none;
   }
 }
 
