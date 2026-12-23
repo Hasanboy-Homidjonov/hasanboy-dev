@@ -1818,7 +1818,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `,
         primaryBtn: {
-          text: 'Yangilangan CV (hasanboy.pdf) yuklab olish',
+          text: 'CV (hasanboy.pdf) yuklab olish',
           url: 'hasanboy.pdf'
         }
       });
