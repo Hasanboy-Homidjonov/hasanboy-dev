@@ -406,8 +406,8 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
         f"• Hamkorlik, reklama yoki ish taklifi yuborish\n"
         f"• Telefon raqam, Telegram yoki Email qoldirib bog'lanish\n"
         f"• Murojaatingiz holatini kuzatish va Hasanboydan to'g'ridan-to'g'ri javob olish\n\n"
-        f"🌐 <b>Portfolio:</b> {PORTFOLIO_URL}\n"
-        f"📢 <b>Kanal:</b> {CHANNEL_NAME}  •  👤 <b>@{OWNER_USERNAME}</b>\n\n"
+        f"🌐 <b>Portfolio:</b> <a href=\"{PORTFOLIO_URL}\">Havola ↗</a>\n"
+        f"📢 <b>Kanal:</b> <a href=\"{CHANNEL_URL}\">{CHANNEL_NAME}</a>  •  👤 <b>@{OWNER_USERNAME}</b>\n\n"
         f"👇 Quyidagi menyudan kerakli bo'limni tanlang:"
     )
 
