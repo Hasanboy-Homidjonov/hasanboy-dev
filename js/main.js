@@ -1976,7 +1976,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const m = Math.floor((totalSec % 3600) / 60);
       const s = totalSec % 60;
       const pad = n => String(n).padStart(2, '0');
-      countdownEl.textContent = `⏳ 2027 gacha: ${d}k ${pad(h)}:${pad(m)}:${pad(s)}`;
+      countdownEl.textContent = `⏳ 2027 gacha: ${d} kun ${pad(h)}:${pad(m)}:${pad(s)}`;
     }
     updateNewYearCountdown();
     setInterval(updateNewYearCountdown, 1000);
