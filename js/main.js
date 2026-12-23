@@ -1991,26 +1991,26 @@ document.addEventListener('DOMContentLoaded', () => {
     let windPhase = 0;
 
     function flakeCountForViewport() {
-      if (width < 640) return 52;
-      if (width < 1024) return 85;
-      return 125;
+      if (width < 640) return 22;
+      if (width < 1024) return 36;
+      return 48;
     }
 
     function createFlake(randomY = true) {
       const depth = Math.random(); // 0 = far, 1 = close
-      const isCrystal = depth > 0.78 && Math.random() > 0.45;
+      const isCrystal = depth > 0.8 && Math.random() > 0.5;
       return {
         x: Math.random() * width,
         y: randomY ? Math.random() * height : -12 - Math.random() * 40,
-        r: isCrystal ? 2.6 + depth * 2.4 : 1.0 + depth * 2.5,
-        speedY: 0.42 + depth * 1.15,
-        driftAmp: 0.25 + depth * 0.65,
-        driftFreq: 0.008 + Math.random() * 0.014,
+        r: isCrystal ? 2.2 + depth * 1.8 : 0.9 + depth * 1.9,
+        speedY: 0.35 + depth * 0.82,
+        driftAmp: 0.22 + depth * 0.5,
+        driftFreq: 0.008 + Math.random() * 0.012,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.28 + depth * 0.62,
+        opacity: 0.22 + depth * 0.46,
         isCrystal,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.018,
+        rotSpeed: (Math.random() - 0.5) * 0.016,
         tint: Math.random() > 0.88 ? 'rgba(224, 242, 254,' : 'rgba(255, 255, 255,'
       };
     }
