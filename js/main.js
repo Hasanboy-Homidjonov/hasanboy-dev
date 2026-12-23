@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const BASE_GH_REPOS = 66;
   const BASE_LIVE_PROJECTS = 20;
   const BASE_NETLIFY_PROJECTS = 36;
-  const BASE_DOM_PROJECTS = 16;
+  const BASE_DOM_PROJECTS = 15;
   let liveGhRepoCount = BASE_GH_REPOS;
   let liveProjectsCount = BASE_LIVE_PROJECTS;
   let liveNetlifyCount = BASE_NETLIFY_PROJECTS;
@@ -1839,7 +1839,7 @@ document.addEventListener('DOMContentLoaded', () => {
               • <strong>SutHACCP IoT</strong> — Next.js 15, React 19, TypeScript, PostgreSQL, MQTT &amp; Docker tizimi<br>
               • <strong>Writing Master AI</strong> — 5D AI insho baholash, Anti-Cheat va Admin panel (React/TS/Node.js)<br>
               • <strong>FileMaster Bot (@zip_pdf_docx_bot)</strong> — PDF/DOCX/ZIP konverter &amp; OCR (24/7 VPS)<br>
-              • <strong>LVLexicon Vault (FastAPI/Docker), MAYNOOTH, Akademnashr, CRM Dashboard &amp; DevFinder</strong>
+              • <strong>LVLexicon Vault (FastAPI/Docker), MAYNOOTH, SmartHR AI &amp; CRM Dashboard</strong>
             </p>
           </div>
 
