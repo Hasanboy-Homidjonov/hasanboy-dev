@@ -6074,13 +6074,15 @@ body::before {
 
 /* Surgical live counter styling (tabular numbers = zero layout shift on update) */
 .live-gh-repo-count,
-.live-projects-count {
+.live-projects-count,
+.live-netlify-count {
   display: inline-block;
   font-variant-numeric: tabular-nums;
 }
 
 .live-gh-repo-count.count-just-updated,
-.live-projects-count.count-just-updated {
+.live-projects-count.count-just-updated,
+.live-netlify-count.count-just-updated {
   animation: surgicalCountPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   color: #34d399;
 }

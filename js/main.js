@@ -18,8 +18,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const GH_USERNAME = 'Hasanboy-Homidjonov';
   const GH_CACHE_KEY = 'hasanboy_gh_repo_count_cache';
   const GH_ETAG_KEY = 'hasanboy_gh_repo_etag_cache';
-  let liveGhRepoCount = 66;
-  let liveProjectsCount = 20;
+  const BASE_GH_REPOS = 66;
+  const BASE_LIVE_PROJECTS = 20;
+  const BASE_NETLIFY_PROJECTS = 36;
+  const BASE_DOM_PROJECTS = 18;
+  let liveGhRepoCount = BASE_GH_REPOS;
+  let liveProjectsCount = BASE_LIVE_PROJECTS;
+  let liveNetlifyCount = BASE_NETLIFY_PROJECTS;
 
   // ====================================================
   // 1. TOAST BILDIRISHNOMA TIZIMI
@@ -889,20 +894,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Agar loyihalar soni 20 dan oshsa, faqat .live-projects-count raqamini yangilaymiz (DOM qayta render qilinmaydi)
-    const computedLiveProjects = Math.max(20, allCards.length);
-    if (computedLiveProjects !== liveProjectsCount) {
-      liveProjectsCount = computedLiveProjects;
-      const nextStr = String(liveProjectsCount);
-      document.querySelectorAll('.live-projects-count').forEach(node => {
-        if (node.textContent !== nextStr) {
-          node.textContent = nextStr;
-          node.classList.remove('count-just-updated');
-          void node.offsetWidth;
-          node.classList.add('count-just-updated');
-        }
-      });
-    }
+    // Faqat o'zgargan raqam matnini yangilash (DOM qayta render qilinmaydi!)
+    const domDelta = allCards.length - BASE_DOM_PROJECTS;
+    const ghDelta = Math.max(0, liveGhRepoCount - BASE_GH_REPOS);
+    const computedLiveProjects = Math.max(allCards.length, BASE_LIVE_PROJECTS + domDelta + ghDelta);
+    patchTextNodesOnly('.live-projects-count', computedLiveProjects, computedLiveProjects !== liveProjectsCount);
+    liveProjectsCount = computedLiveProjects;
+
+    // Netlify havolali yangi qo'shilgan loyihalar sonini ham faqat raqam bo'yicha yangilash
+    let customNetlifyAdded = 0;
+    try {
+      const customList = JSON.parse(localStorage.getItem(CUSTOM_PROJECTS_KEY)) || [];
+      customNetlifyAdded = customList.filter(p => (p.link || '').toLowerCase().includes('netlify.app')).length;
+    } catch (e) {}
+    const computedNetlify = BASE_NETLIFY_PROJECTS + customNetlifyAdded;
+    patchTextNodesOnly('.live-netlify-count', computedNetlify, computedNetlify !== liveNetlifyCount);
+    liveNetlifyCount = computedNetlify;
   }
 
   // Yangi loyiha kartochkasining HTML shablonini yasash
@@ -1773,7 +1780,10 @@ document.addEventListener('DOMContentLoaded', () => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         const el = entry.target;
-        const target = parseInt(el.getAttribute('data-count-target'), 10);
+        const innerLive = el.querySelector('.live-projects-count, .live-gh-repo-count');
+        const target = innerLive
+          ? (parseInt(innerLive.textContent, 10) || parseInt(el.getAttribute('data-count-target'), 10))
+          : parseInt(el.getAttribute('data-count-target'), 10);
         const suffix = el.getAttribute('data-count-suffix') || '';
         if (isNaN(target)) return;
         const duration = 900;
@@ -1781,7 +1791,12 @@ document.addEventListener('DOMContentLoaded', () => {
         function step(now) {
           const progress = Math.min(1, (now - start) / duration);
           const eased = 1 - Math.pow(1 - progress, 3);
-          el.textContent = `${Math.max(1, Math.round(target * eased))}${suffix}`;
+          const val = Math.max(1, Math.round(target * eased));
+          if (innerLive) {
+            innerLive.textContent = String(val);
+          } else {
+            el.textContent = `${val}${suffix}`;
+          }
           if (progress < 1) requestAnimationFrame(step);
         }
         requestAnimationFrame(step);
@@ -1857,11 +1872,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 
-  function patchRepoCountOnly(newCount, animate = false) {
-    if (typeof newCount !== 'number' || isNaN(newCount) || newCount <= 0) return;
-    const nextStr = String(newCount);
-    const countNodes = document.querySelectorAll('.live-gh-repo-count');
-    countNodes.forEach(node => {
+  function patchTextNodesOnly(selector, newValue, animate = false) {
+    if (typeof newValue !== 'number' || isNaN(newValue) || newValue < 0) return;
+    const nextStr = String(newValue);
+    document.querySelectorAll(selector).forEach(node => {
       if (node.textContent !== nextStr) {
         node.textContent = nextStr;
         if (animate) {
@@ -1871,7 +1885,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     });
+  }
+
+  function patchRepoCountOnly(newCount, animate = false) {
+    if (typeof newCount !== 'number' || isNaN(newCount) || newCount <= 0) return;
+    patchTextNodesOnly('.live-gh-repo-count', newCount, animate);
     liveGhRepoCount = newCount;
+    updateProjectsCount();
   }
 
   // Keshdagi so'nggi sonni darhol qo'llash (faqat farq bo'lsa)
