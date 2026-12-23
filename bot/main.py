@@ -19,6 +19,8 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.types import (
     BotCommand,
+    BotCommandScopeChat,
+    BotCommandScopeDefault,
     CallbackQuery,
     FSInputFile,
     InlineKeyboardButton,
@@ -1311,6 +1313,7 @@ async def owner_add_admin_exec(message: Message, state: FSMContext) -> None:
         return
 
     db.add_admin(new_id, new_name, new_uname, OWNER_ID)
+    await sync_admin_menu_commands(message.bot, new_id, True)
     await state.clear()
 
     try:
@@ -1400,6 +1403,7 @@ async def owner_remove_admin(cb: CallbackQuery) -> None:
         return
     target_id = int(cb.data.split(":")[2])
     db.remove_admin(target_id)
+    await sync_admin_menu_commands(cb.bot, target_id, False)
     try:
         await cb.bot.send_message(
             chat_id=target_id,
@@ -1436,6 +1440,31 @@ async def fallback_user_message(message: Message, state: FSMContext) -> None:
         )
 
 
+USER_COMMANDS = [
+    BotCommand(command="start", description="🏠 Bosh sahifa & Menyu"),
+    BotCommand(command="order", description="📝 Taklif / Buyurtma yuborish"),
+    BotCommand(command="contact", description="📞 Bog'lanish (Raqam / Email)"),
+    BotCommand(command="my", description="📬 Mening murojaatlarim"),
+    BotCommand(command="portfolio", description="🌐 Portfolio & Loyihalar"),
+]
+
+ADMIN_COMMANDS = USER_COMMANDS + [
+    BotCommand(command="admin", description="👑 Admin Panel"),
+]
+
+
+async def sync_admin_menu_commands(bot: Bot, target_user_id: int, is_admin_now: bool) -> None:
+    """Faqat adminlar menyusida /admin chiqishi, oddiy foydalanuvchilarda umuman ko'rinmasligi."""
+    try:
+        scope = BotCommandScopeChat(chat_id=target_user_id)
+        if is_admin_now:
+            await bot.set_my_commands(ADMIN_COMMANDS, scope=scope)
+        else:
+            await bot.delete_my_commands(scope=scope)
+    except Exception as e:
+        logger.debug("Chat %s menyusini yangilashda ogohlantirish: %s", target_user_id, e)
+
+
 # ============================================================
 # STARTUP PROFILE CONFIGURATION & RUNNER
 # ============================================================
@@ -1455,15 +1484,13 @@ async def configure_bot_profile(bot: Bot) -> None:
             f"🌐 Portfolio: {PORTFOLIO_URL}\n"
             f"📢 Kanal: {CHANNEL_NAME} • 👤 @{OWNER_USERNAME}"
         )
-        await bot.set_my_commands([
-            BotCommand(command="start", description="🏠 Bosh sahifa & Menyu"),
-            BotCommand(command="order", description="📝 Taklif / Buyurtma yuborish"),
-            BotCommand(command="contact", description="📞 Bog'lanish (Raqam / Email)"),
-            BotCommand(command="my", description="📬 Mening murojaatlarim"),
-            BotCommand(command="portfolio", description="🌐 Portfolio & Loyihalar"),
-            BotCommand(command="admin", description="👑 Admin Panel"),
-        ])
-        logger.info("Bot profili (ism, bio, tavsif, buyruqlar) muvaffaqiyatli yangilandi!")
+        # Barcha oddiy foydalanuvchilar uchun (/admin YO'Q!)
+        await bot.set_my_commands(USER_COMMANDS, scope=BotCommandScopeDefault())
+        # Faqat Ega (Hasanboy) va tayinlangan adminlar uchun (/admin BOR!)
+        await sync_admin_menu_commands(bot, OWNER_ID, True)
+        for adm in db.list_admins():
+            await sync_admin_menu_commands(bot, int(adm["user_id"]), True)
+        logger.info("Bot profili (ism, bio, tavsif, shaxsiy menyular) muvaffaqiyatli yangilandi!")
     except Exception as e:
         logger.warning("Bot profilini yangilashda ogohlantirish: %s", e)
 
