@@ -1877,8 +1877,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // Keshdagi so'nggi sonni darhol qo'llash (faqat farq bo'lsa)
   patchRepoCountOnly(liveGhRepoCount, false);
 
-  async function syncLiveGithubRepoCount() {
+  let lastGhSyncAt = 0;
+
+  async function syncLiveGithubRepoCount(force = false) {
     if (document.hidden) return;
+    const now = Date.now();
+    if (!force && now - lastGhSyncAt < 30000) return;
+    lastGhSyncAt = now;
+
     try {
       const headers = { Accept: 'application/vnd.github+json' };
       const savedEtag = localStorage.getItem(GH_ETAG_KEY);
@@ -1890,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cache: 'no-store'
       });
 
-      // 304 Not Modified = hech narsa o'zgarmagan, DOM ga umuman tegilmaydi
+      // 304 Not Modified = hech narsa o'zgarmagan, rate-limit sarflanmaydi va DOM ga umuman tegilmaydi
       if (res.status === 304 || !res.ok) return;
 
       const newEtag = res.headers.get('ETag');
@@ -1911,10 +1917,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Ochilganda + har 60 soniyada + tabga qaytganda fonda tekshirish
-  syncLiveGithubRepoCount();
-  setInterval(syncLiveGithubRepoCount, 60000);
+  // Ochilganda + har 3 daqiqada + tabga qaytganda fonda tekshirish (ETag bilan 0 limit sarfi)
+  syncLiveGithubRepoCount(true);
+  setInterval(() => syncLiveGithubRepoCount(false), 180000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) syncLiveGithubRepoCount();
+    if (!document.hidden) syncLiveGithubRepoCount(false);
   });
 });
