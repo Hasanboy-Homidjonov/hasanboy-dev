@@ -68,6 +68,7 @@ html {
 
 body {
   margin: 0;
+  padding-top: 72px;
   background-color: var(--bg);
   background-image: 
     radial-gradient(circle at 10% 15%, rgba(59, 130, 246, 0.09) 0%, transparent 40%),
@@ -82,6 +83,10 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   width: 100%;
+}
+
+section[id] {
+  scroll-margin-top: 88px;
 }
 
 body.modal-open {
@@ -114,12 +119,15 @@ ul {
 /* ---------------- Header ---------------- */
 
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 50;
-  background: rgba(13, 17, 26, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 900;
+  background: rgba(13, 17, 26, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
   transition: all 0.25s ease;
 }
@@ -4829,7 +4837,7 @@ body::before {
   left: 0;
   height: 3px;
   width: 0%;
-  z-index: 120;
+  z-index: 950;
   background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981, #a855f7);
   box-shadow: 0 0 12px rgba(59, 130, 246, 0.75);
   transition: width 0.08s linear;
