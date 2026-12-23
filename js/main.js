@@ -15,6 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const AUTH_STORAGE_KEY = 'hasanboy_portfolio_admin_auth';
   const CUSTOM_PROJECTS_KEY = 'hasanboy_portfolio_custom_projects';
   const TRASH_STORAGE_KEY = 'hasanboy_portfolio_deleted_archive';
+  const GH_USERNAME = 'Hasanboy-Homidjonov';
+  const GH_CACHE_KEY = 'hasanboy_gh_repo_count_cache';
+  const GH_ETAG_KEY = 'hasanboy_gh_repo_etag_cache';
+  let liveGhRepoCount = 66;
+  let liveProjectsCount = 20;
 
   // ====================================================
   // 1. TOAST BILDIRISHNOMA TIZIMI
@@ -883,6 +888,21 @@ document.addEventListener('DOMContentLoaded', () => {
         badge.textContent = allCards.filter(c => (c.getAttribute('data-category') || 'web') === cat).length;
       }
     });
+
+    // Agar loyihalar soni 20 dan oshsa, faqat .live-projects-count raqamini yangilaymiz (DOM qayta render qilinmaydi)
+    const computedLiveProjects = Math.max(20, allCards.length);
+    if (computedLiveProjects !== liveProjectsCount) {
+      liveProjectsCount = computedLiveProjects;
+      const nextStr = String(liveProjectsCount);
+      document.querySelectorAll('.live-projects-count').forEach(node => {
+        if (node.textContent !== nextStr) {
+          node.textContent = nextStr;
+          node.classList.remove('count-just-updated');
+          void node.offsetWidth;
+          node.classList.add('count-just-updated');
+        }
+      });
+    }
   }
 
   // Yangi loyiha kartochkasining HTML shablonini yasash
@@ -1378,7 +1398,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="modal-pill pill-green">Telegram Bot API &amp; Gemini AI</span>
               <span class="modal-pill pill-purple">PostgreSQL &amp; MySQL</span>
               <span class="modal-pill pill-purple">Docker, MQTT IoT &amp; REST API</span>
-              <span class="modal-pill pill-amber">Git/GitHub (66+ Repo) &amp; Netlify</span>
+              <span class="modal-pill pill-amber">Git/GitHub (<span class="live-gh-repo-count">${liveGhRepoCount}</span>+ Repo) &amp; Netlify</span>
               <span class="modal-pill pill-amber">Linux VPS &amp; Render Cloud</span>
             </div>
           </div>
@@ -1781,11 +1801,11 @@ document.addEventListener('DOMContentLoaded', () => {
         contentHtml: `
           <div class="cv-modal-grid">
             <div class="cv-stat-box">
-              <strong>66+ GitHub Repozitoriy</strong>
+              <strong><span class="live-gh-repo-count">${liveGhRepoCount}</span>+ GitHub Repozitoriy</strong>
               <small>React, TypeScript, JS, Python, MySQL</small>
             </div>
             <div class="cv-stat-box">
-              <strong>20+ Jonli Veb Loyiha</strong>
+              <strong><span class="live-projects-count">${liveProjectsCount}</span>+ Jonli Veb Loyiha</strong>
               <small>Netlify, Render Cloud &amp; Base44</small>
             </div>
             <div class="cv-stat-box">
@@ -1824,4 +1844,77 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  // ====================================================
+  // 13. SURGICAL REAL-TIME GITHUB REPO COUNTER SYNC
+  //     Faqat o'zgargan raqam matni (textContent) yangilanadi,
+  //     sahifaning qolgan qismi umuman qayta render bo'lmaydi!
+  // ====================================================
+  try {
+    const cachedCount = parseInt(localStorage.getItem(GH_CACHE_KEY), 10);
+    if (!isNaN(cachedCount) && cachedCount > 0) {
+      liveGhRepoCount = cachedCount;
+    }
+  } catch (e) {}
+
+  function patchRepoCountOnly(newCount, animate = false) {
+    if (typeof newCount !== 'number' || isNaN(newCount) || newCount <= 0) return;
+    const nextStr = String(newCount);
+    const countNodes = document.querySelectorAll('.live-gh-repo-count');
+    countNodes.forEach(node => {
+      if (node.textContent !== nextStr) {
+        node.textContent = nextStr;
+        if (animate) {
+          node.classList.remove('count-just-updated');
+          void node.offsetWidth;
+          node.classList.add('count-just-updated');
+        }
+      }
+    });
+    liveGhRepoCount = newCount;
+  }
+
+  // Keshdagi so'nggi sonni darhol qo'llash (faqat farq bo'lsa)
+  patchRepoCountOnly(liveGhRepoCount, false);
+
+  async function syncLiveGithubRepoCount() {
+    if (document.hidden) return;
+    try {
+      const headers = { Accept: 'application/vnd.github+json' };
+      const savedEtag = localStorage.getItem(GH_ETAG_KEY);
+      if (savedEtag) headers['If-None-Match'] = savedEtag;
+
+      const res = await fetch(`https://api.github.com/users/${GH_USERNAME}`, {
+        method: 'GET',
+        headers,
+        cache: 'no-store'
+      });
+
+      // 304 Not Modified = hech narsa o'zgarmagan, DOM ga umuman tegilmaydi
+      if (res.status === 304 || !res.ok) return;
+
+      const newEtag = res.headers.get('ETag');
+      if (newEtag) {
+        try { localStorage.setItem(GH_ETAG_KEY, newEtag); } catch (e) {}
+      }
+
+      const data = await res.json();
+      if (typeof data.public_repos === 'number' && data.public_repos > 0) {
+        const hasChanged = data.public_repos !== liveGhRepoCount;
+        try { localStorage.setItem(GH_CACHE_KEY, String(data.public_repos)); } catch (e) {}
+        if (hasChanged) {
+          patchRepoCountOnly(data.public_repos, true);
+        }
+      }
+    } catch (err) {
+      // Tarmoq uzilgan bo'lsa, mavjud son o'zgarishsiz qoladi
+    }
+  }
+
+  // Ochilganda + har 60 soniyada + tabga qaytganda fonda tekshirish
+  syncLiveGithubRepoCount();
+  setInterval(syncLiveGithubRepoCount, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncLiveGithubRepoCount();
+  });
 });

@@ -6071,3 +6071,22 @@ body::before {
     grid-template-columns: 1fr;
   }
 }
+
+/* Surgical live counter styling (tabular numbers = zero layout shift on update) */
+.live-gh-repo-count,
+.live-projects-count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-gh-repo-count.count-just-updated,
+.live-projects-count.count-just-updated {
+  animation: surgicalCountPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  color: #34d399;
+}
+
+@keyframes surgicalCountPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); text-shadow: 0 0 12px rgba(52, 211, 153, 0.8); }
+  100% { transform: scale(1); }
+}
