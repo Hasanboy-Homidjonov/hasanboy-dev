@@ -64,26 +64,26 @@ router = Router()
 
 # Deep-link payload -> Category mapping
 DEEPLINK_CATEGORIES = {
-    "order_web": "🌐 Veb-sayt / Landing / Portfolio",
-    "order_landing": "🌐 Veb-sayt / Landing / Portfolio",
-    "order_bot": "🤖 Telegram Bot & AI Avtomatizatsiya",
-    "order_fullstack": "⚛️ Full-Stack / React / Next.js Platforma",
-    "order_backend": "⚙️ Node.js / Python / Backend & Server",
-    "collab": "📢 Hamkorlik & Reklama Taklifi",
-    "consult": "💬 Bepul Konsultatsiya & Texnik Reja",
-    "contact": "📞 Bog'lanish So'rovi",
+    "order_web": "🌐 Veb-sayt yasash",
+    "order_landing": "🌐 Veb-sayt yasash",
+    "order_bot": "🤖 Telegram bot yasash",
+    "order_fullstack": "📱 Ilova / CRM tizim",
+    "order_backend": "📱 Ilova / CRM tizim",
+    "collab": "🤝 Hamkorlik taklifi",
+    "consult": "💬 Bepul konsultatsiya",
+    "contact": "📞 Bog'lanish so'rovi",
 }
 
 ORDER_CATEGORIES = [
-    ("cat_web", "🌐 Veb-sayt / Landing / Portfolio"),
-    ("cat_bot", "🤖 Telegram Bot & AI Avtomatizatsiya"),
-    ("cat_fullstack", "⚛️ Full-Stack / React / Next.js"),
-    ("cat_backend", "⚙️ Node.js / Python / Backend"),
-    ("cat_collab", "📢 Hamkorlik / Reklama Taklifi"),
-    ("cat_other", "💡 Boshqa taklif / Savol"),
+    ("cat_web", "🌐 Veb-sayt", "🌐 Veb-sayt yasash"),
+    ("cat_bot", "🤖 Telegram bot", "🤖 Telegram bot yasash"),
+    ("cat_app", "📱 Ilova / CRM", "📱 Ilova / CRM tizim"),
+    ("cat_ads", "📢 Reklama", "📢 Kanalda reklama"),
+    ("cat_collab", "🤝 Hamkorlik", "🤝 Hamkorlik / Ish taklifi"),
+    ("cat_other", "💬 Boshqa taklif", "💬 Boshqa taklif / Savol"),
 ]
 
-CATEGORY_MAP = dict(ORDER_CATEGORIES)
+CATEGORY_MAP = {key: full_title for key, _btn, full_title in ORDER_CATEGORIES}
 
 PERM_LABELS = {
     "can_view_orders": "📋 Buyurtmalarni ko'rish",
@@ -252,10 +252,13 @@ def phone_share_kb() -> ReplyKeyboardMarkup:
 
 
 def categories_kb() -> InlineKeyboardMarkup:
-    rows = [
-        [InlineKeyboardButton(text=label, callback_data=f"ordercat:{key}")]
-        for key, label in ORDER_CATEGORIES
-    ]
+    rows = []
+    for i in range(0, len(ORDER_CATEGORIES), 2):
+        pair = ORDER_CATEGORIES[i : i + 2]
+        rows.append([
+            InlineKeyboardButton(text=btn_label, callback_data=f"ordercat:{key}")
+            for key, btn_label, _full in pair
+        ])
     rows.append([InlineKeyboardButton(text="❌ Bekor qilish", callback_data="ordercat:cancel")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -616,9 +619,9 @@ async def start_order_cmd(message: Message, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(OrderStates.choosing_category)
     await message.answer(
-        "📝 <b>Taklif yoki buyurtma yuborish</b>\n\n"
-        "Qaysi yo'nalish bo'yicha murojaat qilyapsiz?\n"
-        "<i>Quyidan kerakli bo'limni tanlang:</i>",
+        "🚀 <b>Buyurtma yoki taklif yuborish</b>\n\n"
+        "<blockquote>Nima yasatmoqchisiz yoki qaysi masala bo'yicha murojaat qilyapsiz?\n"
+        "Quyidan kerakli yo'nalishni tanlang:</blockquote>",
         reply_markup=categories_kb(),
     )
 
@@ -628,9 +631,9 @@ async def start_order_cb(cb: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
     await state.set_state(OrderStates.choosing_category)
     await cb.message.answer(
-        "📝 <b>Taklif yoki buyurtma yuborish</b>\n\n"
-        "Qaysi yo'nalish bo'yicha murojaat qilyapsiz?\n"
-        "<i>Quyidan kerakli bo'limni tanlang:</i>",
+        "🚀 <b>Buyurtma yoki taklif yuborish</b>\n\n"
+        "<blockquote>Nima yasatmoqchisiz yoki qaysi masala bo'yicha murojaat qilyapsiz?\n"
+        "Quyidan kerakli yo'nalishni tanlang:</blockquote>",
         reply_markup=categories_kb(),
     )
     await cb.answer()
@@ -650,8 +653,8 @@ async def pick_order_category(cb: CallbackQuery, state: FSMContext) -> None:
     await state.set_state(OrderStates.entering_message)
     await cb.message.edit_text(
         f"<blockquote>📂 <b>Yo'nalish:</b> {html.escape(_clean_cat_title(category))}</blockquote>\n\n"
-        f"📝 <b>Tafsilotlarni yozib yuboring</b>\n"
-        f"<i>Loyiha maqsadi, funksiyalar yoki taklifingizni erkin yozishingiz mumkin.</i>"
+        f"📝 <b>Buyurtmangiz haqida qisqacha yozing</b>\n"
+        f"<i>Qanday funksiyalar kerak, muddat yoki taxminiy byudjet — barchasini erkin yozishingiz mumkin.</i>"
     )
     await cb.message.answer("👇 Xabaringizni kiriting:", reply_markup=cancel_kb())
     await cb.answer()
