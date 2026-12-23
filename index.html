@@ -3,16 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hasanboy_dev | Full-Stack & Bot Developer</title>
+<title>Hasanboy_dev | Full-Stack, React &amp; Python Bot Developer</title>
 <link rel="icon" type="image/jpeg" href="images/icon.jpg">
-<meta name="description" content="Hasanboy_dev — Full-Stack veb-platformalar, JavaScript va Python asosidagi Telegram botlar ishlab chiquvchisi.">
+<meta name="description" content="Hasanboy Homidjonov — Full-Stack, React, TypeScript veb-platformalar va Python/AI Telegram botlar ishlab chiquvchisi. 66+ GitHub repozitoriy va 36+ jonli loyihalar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+
+<!-- Scroll Progress Bar -->
+<div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
+
+<!-- Top Promo / Reklama Lentasi -->
+<div class="top-promo-ribbon" id="topPromoRibbon">
+  <div class="container top-promo-inner">
+    <div class="top-promo-badge">
+      <span class="promo-live-dot"></span>
+      <span>AKSIYA</span>
+    </div>
+    <p class="top-promo-text">
+      🚀 <strong>Veb-sayt, React ilova yoki Telegram Bot kerakmi?</strong> Birinchi konsultatsiya va texnik reja <strong>100% BEPUL</strong> • 🤖 <a href="https://t.me/zip_pdf_docx_bot" target="_blank" rel="noopener noreferrer" class="promo-inline-link">@zip_pdf_docx_bot</a> ni bepul sinang!
+    </p>
+    <div class="top-promo-actions">
+      <a href="#promo" class="top-promo-cta">Takliflarni ko'rish →</a>
+      <button type="button" class="top-promo-close" id="closeTopPromoBtn" aria-label="E'lonni yopish">&times;</button>
+    </div>
+  </div>
+</div>
 
 <header class="site-header" id="siteHeader">
   <div class="container header-inner">
@@ -22,7 +42,8 @@
     <nav class="site-nav">
       <a href="#about">Men haqimda</a>
       <a href="#achievements">Yutuqlarim</a>
-      <a href="#services">Qila oladigan ishlarim</a>
+      <a href="#services">Xizmatlar</a>
+      <a href="#promo" class="nav-link-hot">🔥 Takliflar</a>
       <a href="#projects">Loyihalarim</a>
     </nav>
     <div class="header-right-actions">
@@ -71,6 +92,10 @@
       <span class="link-icon tg-sticker tg-anim-tools">🛠️</span>
       <span>Qila oladigan ishlarim</span>
     </a>
+    <a href="#promo" class="mobile-nav-link">
+      <span class="link-icon tg-sticker tg-anim-fire">🔥</span>
+      <span>Reklama &amp; Takliflar</span>
+    </a>
     <a href="#projects" class="mobile-nav-link">
       <span class="link-icon tg-sticker tg-anim-rocket">🚀</span>
       <span>Loyihalarim</span>
@@ -100,26 +125,35 @@
     <div class="container hero-inner">
       <div class="hero-copy">
         <div class="hero-status-pill">
-          <span class="status-dot"></span> Yangi loyihalar uchun ochiq <span class="tg-sticker tg-anim-fire" title="Telegram Premium Fire">🔥</span>
+          <span class="status-dot"></span> Yangi loyihalar va hamkorlik uchun ochiq <span class="tg-sticker tg-anim-fire" title="Telegram Premium Fire">🔥</span>
         </div>
-        <p class="hero-kicker">Full-Stack &amp; Python Developer</p>
+        <p class="hero-kicker">Full-Stack • React &amp; Next.js • TypeScript • Python Bot Engineer</p>
         <h1 class="hero-title">Salom, men <span class="text-gradient">Hasanboy</span></h1>
         <div class="hero-desc-box">
           <p class="hero-desc" id="heroDescText">
-            Full-Stack veb-platformalar va murakkab Telegram botlar ishlab chiquvchisi. 3 yillik mustahkam amaliy tajriba bilan biznes va ta'lim sohalari uchun toza, tezkor va yuqori darajadagi raqamli yechimlar yarataman.
+            <strong>React, Next.js 15, TypeScript, Tailwind CSS</strong> va <strong>Python (FastAPI, Aiogram)</strong> asosida tezkor Full-Stack veb-platformalar, IoT/AI tizimlar va 24/7 ishlovchi Telegram botlar yarataman. <strong>66+ GitHub repozitoriy</strong> va <strong>36+ jonli Netlify loyihalar</strong> muallifi.
           </p>
-          <button type="button" class="btn-more-trigger" id="openAboutModalBtn" aria-label="Men haqimda to'liq ma'lumotni ochish">
-            <span class="more-label">Men haqimda batafsil</span>
-            <span class="more-arrow">→</span>
-          </button>
+          <div class="hero-cta-row">
+            <a href="#promo" class="btn-hero-order">
+              <span>🔥 Loyiha buyurtma qilish</span>
+              <span class="more-arrow">→</span>
+            </a>
+            <button type="button" class="btn-more-trigger" id="openAboutModalBtn" aria-label="Men haqimda to'liq ma'lumotni ochish">
+              <span class="more-label">Men haqimda batafsil</span>
+              <span class="more-arrow">→</span>
+            </button>
+            <button type="button" class="btn-cv-preview-trigger" id="openResumePreviewBtn" aria-label="Yangilangan rezyumeni ko'rish">
+              <span>📄 Rezyume (CV)</span>
+            </button>
+          </div>
         </div>
 
         <div class="hero-education-strip">
           <!-- 1. CV (Rezyume) -->
-          <a href="hasanboy.pdf" download class="edu-pill edu-cv" target="_blank" title="Hasanboy Homidjonov — CV (PDF) yuklab olish">
+          <a href="hasanboy.pdf" download="Hasanboy_Homidjonov_CV_2026.pdf" class="edu-pill edu-cv" target="_blank" title="Hasanboy Homidjonov — Yangilangan CV (PDF) yuklab olish">
             <span class="edu-badge-icon tg-sticker tg-anim-chart">📄</span>
             <div class="edu-pill-text">
-              <strong>CV (Rezyume)</strong>
+              <strong>Yangilangan CV</strong>
               <small>PDF yuklab olish ↗</small>
             </div>
             <span class="edu-pill-glow"></span>
@@ -165,15 +199,15 @@
           <div class="hero-floating-badge badge-top-right">
             <span class="badge-icon tg-sticker tg-anim-zap">⚡</span>
             <div class="badge-text">
-              <span class="badge-title">Python &amp; Bot</span>
-              <span class="badge-sub">Aiogram • MySQL</span>
+              <span class="badge-title">Python &amp; AI Bots</span>
+              <span class="badge-sub">Aiogram • Gemini • VPS</span>
             </div>
           </div>
           <div class="hero-floating-badge badge-bottom-left">
-            <span class="badge-icon tg-sticker tg-anim-laptop">💻</span>
+            <span class="badge-icon tg-sticker tg-anim-laptop">⚛️</span>
             <div class="badge-text">
-              <span class="badge-title">Full-Stack Dev</span>
-              <span class="badge-sub">HTML • CSS • JS • React</span>
+              <span class="badge-title">React &amp; Full-Stack</span>
+              <span class="badge-sub">TypeScript • JS • MySQL</span>
             </div>
           </div>
         </div>
@@ -181,144 +215,395 @@
     </div>
   </section>
 
+  <!-- TECH & PLATFORM MARQUEE STRIP -->
+  <div class="tech-marquee-wrap" aria-label="Texnologiyalar va platformalar">
+    <div class="tech-marquee-track">
+      <div class="tech-marquee-group">
+        <span class="marquee-chip chip-blue">⚛️ React 19 &amp; Vite</span>
+        <span class="marquee-chip chip-purple">▲ Next.js 15</span>
+        <span class="marquee-chip chip-cyan">📘 TypeScript</span>
+        <span class="marquee-chip chip-blue">🎨 Tailwind CSS</span>
+        <span class="marquee-chip chip-amber">⚡ JavaScript ES6+</span>
+        <span class="marquee-chip chip-green">🐍 Python • FastAPI • Aiogram</span>
+        <span class="marquee-chip chip-purple">🤖 Gemini AI &amp; Webhooks</span>
+        <span class="marquee-chip chip-blue">🐘 PostgreSQL &amp; MySQL</span>
+        <span class="marquee-chip chip-cyan">🐳 Docker &amp; MQTT IoT</span>
+        <span class="marquee-chip chip-green">🌐 Netlify • Render • VPS</span>
+      </div>
+      <div class="tech-marquee-group" aria-hidden="true">
+        <span class="marquee-chip chip-blue">⚛️ React 19 &amp; Vite</span>
+        <span class="marquee-chip chip-purple">▲ Next.js 15</span>
+        <span class="marquee-chip chip-cyan">📘 TypeScript</span>
+        <span class="marquee-chip chip-blue">🎨 Tailwind CSS</span>
+        <span class="marquee-chip chip-amber">⚡ JavaScript ES6+</span>
+        <span class="marquee-chip chip-green">🐍 Python • FastAPI • Aiogram</span>
+        <span class="marquee-chip chip-purple">🤖 Gemini AI &amp; Webhooks</span>
+        <span class="marquee-chip chip-blue">🐘 PostgreSQL &amp; MySQL</span>
+        <span class="marquee-chip chip-cyan">🐳 Docker &amp; MQTT IoT</span>
+        <span class="marquee-chip chip-green">🌐 Netlify • Render • VPS</span>
+      </div>
+    </div>
+  </div>
+
   <!-- SECTION 2: YUTUQLARIM -->
-  <section id="achievements" class="section achievements">
+  <section id="achievements" class="section achievements reveal-section">
     <div class="container">
       <div class="section-head-split">
         <div class="section-head-copy">
           <span class="section-tag-pill tag-blue"><span class="tg-sticker tg-anim-chart">📊</span> Natijalar &amp; Statistika</span>
           <h2 class="section-title">Yutuqlarim va Ko'rsatkichlar</h2>
-          <p class="section-subtitle">Real loyihalarda to'plangan Full-Stack amaliyot va o'lchanadigan natijalar.</p>
+          <p class="section-subtitle">GitHub, Netlify, Render va Linux serverlarda tasdiqlangan real Full-Stack natijalar.</p>
         </div>
         <div class="section-head-meta">
           <div class="meta-stat-pill">
             <span class="meta-stat-icon tg-sticker tg-anim-fire" title="Telegram Premium Fire Sticker">🔥</span>
             <div class="meta-stat-text">
-              <strong>100% Real Loyihalar</strong>
-              <small>Faol botlar va platformalar</small>
+              <strong>100% Real &amp; Jonli Loyihalar</strong>
+              <small>66+ Repo • 36+ Netlify Deploy</small>
             </div>
           </div>
         </div>
       </div>
 
       <div class="milestone-grid">
-        <div class="milestone-card milestone-blue">
+        <div class="milestone-card milestone-blue spotlight-card">
           <div class="milestone-card-top">
             <span class="milestone-icon tg-sticker tg-anim-laptop" title="Telegram Premium Laptop">💻</span>
             <span class="milestone-badge-pill">Full-Stack</span>
           </div>
-          <span class="milestone-number">3+</span>
-          <h3 class="milestone-label">Full-Stack &amp; JS</h3>
-          <p class="milestone-desc">HTML, CSS, JavaScript, React, Python va MySQL bo'yicha mustahkam amaliy tajriba.</p>
+          <span class="milestone-number" data-count-target="3" data-count-suffix="+">3+</span>
+          <h3 class="milestone-label">Yillik Tajriba</h3>
+          <p class="milestone-desc">React, TypeScript, JavaScript, Python, Aiogram va MySQL bo'yicha chuqur amaliy tajriba.</p>
         </div>
 
-        <div class="milestone-card milestone-green">
+        <a href="https://github.com/Hasanboy-Homidjonov?tab=repositories" target="_blank" rel="noopener noreferrer" class="milestone-card milestone-purple spotlight-card milestone-clickable">
+          <div class="milestone-card-top">
+            <span class="milestone-icon tg-sticker tg-anim-db" title="GitHub Repositories">🐙</span>
+            <span class="milestone-badge-pill">GitHub ↗</span>
+          </div>
+          <span class="milestone-number" data-count-target="66" data-count-suffix="+">66+</span>
+          <h3 class="milestone-label">GitHub Repozitoriy</h3>
+          <p class="milestone-desc">Ochiq kodli React, TypeScript, JS algoritmlar, ma'lumotlar bazasi va Python bot loyihalari.</p>
+        </a>
+
+        <a href="https://app.netlify.com/teams/hasanboy-lkppjs4/projects" target="_blank" rel="noopener noreferrer" class="milestone-card milestone-amber spotlight-card milestone-clickable">
+          <div class="milestone-card-top">
+            <span class="milestone-icon tg-sticker tg-anim-globe" title="Netlify Live Apps">🌐</span>
+            <span class="milestone-badge-pill">Netlify Live ↗</span>
+          </div>
+          <span class="milestone-number" data-count-target="36" data-count-suffix="+">36+</span>
+          <h3 class="milestone-label">Jonli Veb Loyiha</h3>
+          <p class="milestone-desc">Netlify, Render va Base44 bulutli serverlariga joylashtirilgan faol veb-platformalar.</p>
+        </a>
+
+        <div class="milestone-card milestone-green spotlight-card">
           <div class="milestone-card-top">
             <span class="milestone-icon tg-sticker tg-anim-bot" title="Telegram Premium Bot">🤖</span>
-            <span class="milestone-badge-pill">Telegram API</span>
+            <span class="milestone-badge-pill">24/7 VPS</span>
           </div>
-          <span class="milestone-number">10+</span>
-          <h3 class="milestone-label">Telegram bot</h3>
-          <p class="milestone-desc">Foydalanuvchilar tomonidan real ishlatilayotgan botlar va AI integratsiyalari.</p>
-        </div>
-
-        <div class="milestone-card milestone-purple">
-          <div class="milestone-card-top">
-            <span class="milestone-icon tg-sticker tg-anim-db" title="Telegram Premium Database">🗄️</span>
-            <span class="milestone-badge-pill">Baza Arxitekturasi</span>
-          </div>
-          <span class="milestone-number">MySQL</span>
-          <h3 class="milestone-label">Ma'lumotlar bazasi</h3>
-          <p class="milestone-desc">Bazalarni loyihalash, ma'lumotlar arxitekturasi va so'rovlarni boshqarish.</p>
-        </div>
-
-        <div class="milestone-card milestone-amber">
-          <div class="milestone-card-top">
-            <span class="milestone-icon tg-sticker tg-anim-globe" title="Telegram Premium Globe">🌐</span>
-            <span class="milestone-badge-pill">Live Apps</span>
-          </div>
-          <span class="milestone-number">15+</span>
-          <h3 class="milestone-label">Jonli loyiha</h3>
-          <p class="milestone-desc">Base44 SaaS, Netlify veb-saytlar va Telegram platformalar.</p>
+          <span class="milestone-number" data-count-target="10" data-count-suffix="+">10+</span>
+          <h3 class="milestone-label">Telegram Bot &amp; AI</h3>
+          <p class="milestone-desc">FileMaster OCR/Converter, SmartHR AI, moderatsiya va foydalanuvchilar ishlatayotgan botlar.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- SECTION 3: QILA OLADIGAN ISHLARIM -->
-  <section id="services" class="section services">
+  <section id="services" class="section services reveal-section">
     <div class="container">
       <div class="section-head-split">
         <div class="section-head-copy">
           <span class="section-tag-pill tag-green"><span class="tg-sticker tg-anim-tools">🛠️</span> Xizmatlar &amp; Imkoniyatlar</span>
           <h2 class="section-title">Qila oladigan ishlarim</h2>
-          <p class="section-subtitle">Ko'rinadigan interfeysdan tortib, uni harakatga keltiruvchi server mantiqigacha.</p>
+          <p class="section-subtitle">Zamonaviy React interfeyslardan tortib, 24/7 ishlovchi AI botlar va server arxitekturasigacha.</p>
         </div>
         <div class="section-head-meta">
           <div class="meta-stat-pill">
             <span class="meta-stat-icon tg-sticker tg-anim-target">🎯</span>
             <div class="meta-stat-text">
               <strong>End-to-End Development</strong>
-              <small>G'oyadan to tayyor loyihagacha</small>
+              <small>G'oyadan to tayyor biznes loyihagacha</small>
             </div>
           </div>
         </div>
       </div>
 
       <div class="services-grid">
-        <div class="service-card service-blue">
+        <div class="service-card service-blue spotlight-card">
           <div class="service-card-top">
-            <span class="service-icon-box"><span class="tg-sticker tg-anim-laptop">💻</span></span>
-            <span class="badge-type badge-web">Frontend &amp; UI</span>
+            <span class="service-icon-box"><span class="tg-sticker tg-anim-laptop">⚛️</span></span>
+            <span class="badge-type badge-web">React &amp; Frontend</span>
           </div>
-          <h3 class="service-title">Full-Stack Web UI</h3>
-          <p class="service-desc">Toza, tez yuklanadigan va har qanday ekranda to'g'ri ko'rinadigan to'liq veb-platformalar.</p>
+          <h3 class="service-title">Full-Stack &amp; React Web UI</h3>
+          <p class="service-desc">Tezkor, zamonaviy va barcha qurilmalarda mukammal ishlovchi SPA, E-Commerce va CRM platformalar.</p>
           <ul class="service-list">
-            <li>JavaScript (ES6+), HTML5, CSS3</li>
-            <li>Responsive va adaptiv platformalar</li>
-            <li>Base44, React &amp; interaktiv ilovalar</li>
+            <li>React.js, TypeScript, JavaScript (ES6+)</li>
+            <li>Landing, Portfolio, Blog &amp; Onlayn Do'konlar</li>
+            <li>REST API, animatsiyalar va Netlify/Render deploy</li>
           </ul>
+          <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20Veb-sayt%20yoki%20React%20platforma%20buyurtma%20qilmoqchiman." target="_blank" rel="noopener noreferrer" class="service-order-link">
+            Buyurtma berish <span>↗</span>
+          </a>
         </div>
 
-        <div class="service-card service-green">
+        <div class="service-card service-green spotlight-card">
           <div class="service-card-top">
             <span class="service-icon-box"><span class="tg-sticker tg-anim-bot">🤖</span></span>
-            <span class="badge-type badge-bot">Python &amp; Bot</span>
+            <span class="badge-type badge-bot">Python &amp; AI Bot</span>
           </div>
-          <h3 class="service-title">Bot avtomatizatsiyasi</h3>
-          <p class="service-desc">Telegram botlari orqali kundalik va biznes jarayonlarini avtomatlashtirish.</p>
+          <h3 class="service-title">Telegram Bot &amp; AI Avtomatizatsiya</h3>
+          <p class="service-desc">Biznes, ta'lim va servislar uchun 24/7 Linux serverda barqaror ishlovchi aqlli Telegram botlar.</p>
           <ul class="service-list">
-            <li>Python, Aiogram</li>
-            <li>Guruh boshqaruvi va moderatsiya</li>
-            <li>Referal, Gemini AI va webhook tizimlari</li>
+            <li>Python, Aiogram 3.x, Webhooks &amp; Admin Panel</li>
+            <li>Gemini AI, OCR, PDF/DOCX/ZIP konvertatsiya</li>
+            <li>Guruh moderatsiyasi, referal va to'lov tizimlari</li>
           </ul>
+          <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20Telegram%20bot%20yaratish%20bo'yicha%20maslahatlashmoqchiman." target="_blank" rel="noopener noreferrer" class="service-order-link service-order-green">
+            Bot buyurtma qilish <span>↗</span>
+          </a>
         </div>
 
-        <div class="service-card service-purple">
+        <div class="service-card service-purple spotlight-card">
           <div class="service-card-top">
             <span class="service-icon-box"><span class="tg-sticker tg-anim-db">🗄️</span></span>
-            <span class="badge-type badge-purple">Database</span>
+            <span class="badge-type badge-purple">Backend &amp; Cloud</span>
           </div>
-          <h3 class="service-title">SQL &amp; Backend</h3>
-          <p class="service-desc">Ma'lumotlarni to'g'ri saqlaydigan va tez ishlaydigan backend tuzilmalari.</p>
+          <h3 class="service-title">SQL, Backend &amp; Server Deploy</h3>
+          <p class="service-desc">Xavfsiz ma'lumotlar bazasi, tezkor API mantiqi va loyihalarni professional hosting/VPS'ga joylashtirish.</p>
           <ul class="service-list">
-            <li>MySQL loyihalash</li>
-            <li>Ma'lumotlar modellashtirish</li>
-            <li>REST API va server integratsiyalari</li>
+            <li>MySQL loyihalash va optimallashtirish</li>
+            <li>REST API, autentifikatsiya va CRUD tizimlar</li>
+            <li>Linux VPS, Render, Netlify &amp; GitHub CI/CD</li>
           </ul>
+          <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20Backend%20yoki%20serverga%20joylashtirish%20bo'yicha%20murojaat%20qilyapman." target="_blank" rel="noopener noreferrer" class="service-order-link service-order-purple">
+            Batafsil so'rash <span>↗</span>
+          </a>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- SECTION 3.5: REKLAMA, MAHSULOTLAR & MAXSUS TAKLIFLAR -->
+  <section id="promo" class="section promo-section reveal-section">
+    <div class="container">
+      <div class="section-head-split">
+        <div class="section-head-copy">
+          <span class="section-tag-pill tag-amber"><span class="tg-sticker tg-anim-fire">🔥</span> Reklama &amp; Maxsus Takliflar</span>
+          <h2 class="section-title">Mahsulotlarim &amp; Buyurtma Paketlari</h2>
+          <p class="section-subtitle">O'zingiz uchun foydali bepul botlarimni sinang yoki biznesingiz uchun zamonaviy raqamli yechim buyurtma qiling.</p>
+        </div>
+        <div class="section-head-meta">
+          <div class="meta-stat-pill promo-live-pill">
+            <span class="meta-stat-icon tg-sticker tg-anim-sparkle">⚡</span>
+            <div class="meta-stat-text">
+              <strong>Bepul Konsultatsiya</strong>
+              <small>24 soat ichida texnik reja va narx</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. REKLAMA BANNERLARI (FLAGSHIP SPOTLIGHT ADS) -->
+      <div class="promo-ads-grid">
+        <!-- Ad 1: FileMaster Bot -->
+        <div class="promo-ad-card promo-ad-emerald spotlight-card">
+          <div class="promo-ad-ribbon">🔥 BEPUL • 24/7 LIVE</div>
+          <div class="promo-ad-head">
+            <span class="promo-ad-icon">📁</span>
+            <div>
+              <span class="promo-ad-kicker">TELEGRAM BOT REKLAMASI</span>
+              <h3 class="promo-ad-title">FileMaster Bot — Barcha Fayllar Bir Joyda!</h3>
+            </div>
+          </div>
+          <p class="promo-ad-desc">
+            PDF ↔ DOCX konvertatsiya, fayl hajmini sifatli siqish, ZIP arxivlash va <strong>rasmlardan matn o'qish (OCR)</strong> — telefoningizda ilova o'rnatmasdan, to'g'ridan-to'g'ri Telegramda <strong>100% BEPUL</strong> foydalaning!
+          </p>
+          <div class="promo-ad-features">
+            <span>✓ PDF ⇄ Word</span>
+            <span>✓ Rasmdan Matn (OCR)</span>
+            <span>✓ ZIP &amp; Siqish</span>
+            <span>✓ Tezkor Server</span>
+          </div>
+          <a href="https://t.me/zip_pdf_docx_bot" target="_blank" rel="noopener noreferrer" class="promo-ad-btn promo-btn-emerald">
+            <span>@zip_pdf_docx_bot ni sinab ko'rish</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Ad 2: Telegram Channel & Collaboration -->
+        <div class="promo-ad-card promo-ad-blue spotlight-card">
+          <div class="promo-ad-ribbon promo-ribbon-blue">📢 KANAL &amp; HAMKORLIK</div>
+          <div class="promo-ad-head">
+            <span class="promo-ad-icon">🚀</span>
+            <div>
+              <span class="promo-ad-kicker">HASANBOY | DEV HAMJAMIYATI</span>
+              <h3 class="promo-ad-title">IT Loyihalar, Kodlar &amp; Reklama Hamkorligi</h3>
+            </div>
+          </div>
+          <p class="promo-ad-desc">
+            Dasturlash, React, Python botlar, yangi startap g'oyalar va tayyor amaliy keyslar! Shuningdek, <strong>o'quv markazlari, startaplar va bizneslar</strong> bilan uzoq muddatli texnik hamkorlik va reklama integratsiyalari uchun ochiqman.
+          </p>
+          <div class="promo-ad-features">
+            <span>✓ Real Loyiha Keyslari</span>
+            <span>✓ Startap MVP</span>
+            <span>✓ Reklama &amp; Integratsiya</span>
+          </div>
+          <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20Hamkorlik%20yoki%20reklama%20bo'yicha%20bog'lanyapman." target="_blank" rel="noopener noreferrer" class="promo-ad-btn promo-btn-blue">
+            <span>Hamkorlik uchun yozish</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Ad 3: Free English EdTech Hub -->
+        <div class="promo-ad-card promo-ad-purple spotlight-card">
+          <div class="promo-ad-ribbon promo-ribbon-purple">🎓 BEPUL EDTECH</div>
+          <div class="promo-ad-head">
+            <span class="promo-ad-icon">🇬🇧</span>
+            <div>
+              <span class="promo-ad-kicker">INGLIZ TILI O'RGANUVCHILARGA</span>
+              <h3 class="promo-ad-title">B1 &amp; Pre-Intermediate Practice Hub</h3>
+            </div>
+          </div>
+          <p class="promo-ad-desc">
+            IELTS va General English o'rganuvchilar uchun maxsus yaratilgan <strong>B1 Lug'at, Reading, Grammar Quiz va Master Writing</strong> platformalari! Bilimingizni hoziroq bepul sinab ko'ring.
+          </p>
+          <div class="promo-ad-features">
+            <span>✓ B1 Vocabulary</span>
+            <span>✓ Grammar Quiz</span>
+            <span>✓ Hover Tarjima</span>
+            <span>✓ Writing Hub</span>
+          </div>
+          <a href="https://b1-vocab.netlify.app" target="_blank" rel="noopener noreferrer" class="promo-ad-btn promo-btn-purple">
+            <span>B1 Platformani ochish</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. BUYURTMA PAKETLARI (PROMO OFFER PACKAGES) -->
+      <div class="promo-packages-head">
+        <h3 class="promo-packages-title">💼 Biznesingiz uchun Tayyor Buyurtma Paketlari</h3>
+        <p class="promo-packages-sub">Aniq muddat, zamonaviy dizayn va to'liq ishga tushirib topshirish kafolati bilan.</p>
+      </div>
+
+      <div class="packages-grid">
+        <!-- Package 1 -->
+        <div class="package-card spotlight-card">
+          <div class="package-top">
+            <span class="package-badge badge-pkg-blue">⚡ TEZ START</span>
+            <span class="package-time">2 – 4 kun</span>
+          </div>
+          <h4 class="package-name">Landing, Vizitka &amp; Portfolio</h4>
+          <p class="package-desc">Kompaniya, mutaxassis, o'quv markazi yoki mahsulot reklamasi uchun zamonaviy tezkor veb-sayt.</p>
+          <ul class="package-list">
+            <li>Mobil + kompyuterga 100% mos (Responsive)</li>
+            <li>Zamonaviy UI/UX animatsiyalar va SEO asoslari</li>
+            <li>Telegram / WhatsApp buyurtma tugmalari</li>
+            <li>Netlify / Render bepul hostingga ulash</li>
+          </ul>
+          <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20Landing%20/%20Portfolio%20sayt%20paketi%20bo'yicha%20narx%20va%20muddatni%20bilmoqchiman." target="_blank" rel="noopener noreferrer" class="package-cta">
+            Narxni bilish va buyurtma <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Package 2 (Featured) -->
+        <div class="package-card package-featured spotlight-card">
+          <div class="package-featured-glow" aria-hidden="true"></div>
+          <div class="package-top">
+            <span class="package-badge badge-pkg-hot">🔥 ENG OMMABOP</span>
+            <span class="package-time">3 – 7 kun</span>
+          </div>
+          <h4 class="package-name">Telegram Bot + AI Avtomatizatsiya</h4>
+          <p class="package-desc">Savdo, rekruting, e-kutubxona, guruh nazorati yoki mijozlarga 24/7 javob beruvchi aqlli botlar.</p>
+          <ul class="package-list">
+            <li>Python (Aiogram 3.x) + MySQL ma'lumotlar bazasi</li>
+            <li>Qulay Admin Panel, statistika va xabar tarqatish</li>
+            <li>Gemini AI, OCR, PDF/ZIP yoki Webhook ulash</li>
+            <li>Linux VPS serverda 24/7 uzluksiz ishga tushirish</li>
+          </ul>
+          <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20Telegram%20Bot%20+%20AI%20paketi%20bo'yicha%20buyurtma%20bermoqchiman." target="_blank" rel="noopener noreferrer" class="package-cta package-cta-hot">
+            🔥 Bot buyurtma qilish <span>↗</span>
+          </a>
+        </div>
+
+        <!-- Package 3 -->
+        <div class="package-card spotlight-card">
+          <div class="package-top">
+            <span class="package-badge badge-pkg-purple">💎 PRO YECHIM</span>
+            <span class="package-time">1 – 3 hafta</span>
+          </div>
+          <h4 class="package-name">React / Full-Stack Web Platforma</h4>
+          <p class="package-desc">Onlayn do'kon (E-Commerce), CRM Dashboard, EdTech test tizimi yoki to'liq biznes veb-ilovasi.</p>
+          <ul class="package-list">
+            <li>React.js + TypeScript zamonaviy SPA arxitektura</li>
+            <li>Qidiruv, filtr, savat, CRUD va foydalanuvchi rollari</li>
+            <li>REST API integratsiya va ma'lumotlar bazasi</li>
+            <li>To'liq deploy + 30 kun bepul texnik qo'llab-quvvatlash</li>
+          </ul>
+          <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20React%20/%20Full-Stack%20platforma%20paketi%20bo'yicha%20gaplashmoqchiman." target="_blank" rel="noopener noreferrer" class="package-cta">
+            Loyihani muhokama qilish <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3. KAFOLAT VA AFZALLIKLAR LENTASI -->
+      <div class="promo-trust-bar">
+        <div class="trust-item"><span>✅</span> <strong>Bepul konsultatsiya</strong> va texnik reja</div>
+        <div class="trust-item"><span>⚡</span> <strong>Tezkor aloqa</strong> — 24/7 Telegram</div>
+        <div class="trust-item"><span>🛡️</span> <strong>30 kun kafolat</strong> va texnik yordam</div>
+        <div class="trust-item"><span>💎</span> <strong>Toza kod</strong> va GitHub topshirish</div>
+      </div>
+    </div>
+  </section>
+
   <!-- SECTION 4: LOYIHALARIM VA NAMUNALAR -->
-  <section id="projects" class="section projects">
+  <section id="projects" class="section projects reveal-section">
     <div class="container">
       <div class="section-head-split">
         <div class="section-head-copy">
           <span class="section-tag-pill tag-purple"><span class="tg-sticker tg-anim-rocket">🚀</span> Portfolio &amp; Namunalar</span>
           <h2 class="section-title">Loyihalarim va Namunalar</h2>
-          <p class="section-subtitle">Full-Stack, JavaScript, Base44 va Python yordamida yaratilgan real veb-platformalar va Telegram botlar.</p>
+          <p class="section-subtitle">React, TypeScript, JavaScript, REST API va Python asosida yaratilgan eng sara veb-platformalar va Telegram botlar.</p>
+        </div>
+        <div class="section-head-meta">
+          <div class="projects-profile-links">
+            <a href="https://github.com/Hasanboy-Homidjonov?tab=repositories" target="_blank" rel="noopener noreferrer" class="profile-mini-pill pill-gh">
+              <span>🐙</span>
+              <span>GitHub <strong>66+</strong></span>
+            </a>
+            <a href="https://app.netlify.com/teams/hasanboy-lkppjs4/projects" target="_blank" rel="noopener noreferrer" class="profile-mini-pill pill-nf">
+              <span>▲</span>
+              <span>Netlify <strong>36+</strong></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERAKTIV FILTR VA QIDIRUV PANELI -->
+      <div class="projects-filter-bar">
+        <div class="filter-tabs" id="projectFilterTabs" role="tablist" aria-label="Loyiha toifalari">
+          <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">
+            ✨ Barchasi <span class="filter-count" data-count-for="all">18</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="react" role="tab" aria-selected="false">
+            ⚛️ React &amp; Next.js <span class="filter-count" data-count-for="react">5</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="web" role="tab" aria-selected="false">
+            🌐 API &amp; Interaktiv Web <span class="filter-count" data-count-for="web">5</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="edtech" role="tab" aria-selected="false">
+            📚 AI &amp; EdTech <span class="filter-count" data-count-for="edtech">4</span>
+          </button>
+          <button type="button" class="filter-tab" data-filter="bot" role="tab" aria-selected="false">
+            🤖 Telegram Bot &amp; AI <span class="filter-count" data-count-for="bot">4</span>
+          </button>
+        </div>
+
+        <div class="projects-search-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="projectSearchInput" class="projects-search-input" placeholder="Blogify, React, Next.js, AI yoki bot nomi bo'yicha qidiring..." autocomplete="off">
+          <span class="projects-live-counter" id="projectsCountStat">18 ta sara loyiha</span>
         </div>
       </div>
 
@@ -359,314 +644,509 @@
 
       <div class="project-grid" id="projectGrid">
 
-        <!-- PROJECT: FileMaster | PDF • DOCX • ZIP -->
-        <article class="project-card" data-project-id="filemaster-bot">
+        <!-- 1. PROJECT: Blogify React Blog Platform (Latest Dec 22 Build) -->
+        <article class="project-card spotlight-card" data-project-id="blogify-react" data-category="react">
           <div class="project-card-top">
-            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">📁</span> Telegram Bot &amp; Converter</span>
+            <span class="badge-type badge-react"><span class="tg-sticker tg-anim-sparkle">⚛️</span> React • Vite • Admin</span>
+            <span class="new-proj-pill pill-live">ENG YANGI</span>
           </div>
-          <h3 class="project-title">FileMaster | PDF • DOCX • ZIP — Konverter &amp; Arxiv Boti</h3>
+          <h3 class="project-title">Blogify — To'liq React Blog &amp; Admin Platformasi</h3>
           <p class="project-desc">
-            <span class="desc-text">Fayllarni konvertatsiya qilish (PDF, DOCX, rasmlar), hajmini sifatli siqish (compress), ZIP arxivlar yaratish hamda rasmlardan matn ajratib olish (OCR) imkoniyatlariga ega ko'p funksiyali Telegram bot. Linux serverda 24/7 uzluksiz rejimda ishga tushirilgan.</span>
+            <span class="desc-text">"Create, Read, Inspire." tamoyili asosida React va Vite'da yaratilgan to'liq funksional blog platformasi. Ommaviy maqolalar lentasi (Public), autentifikatsiya (Auth/Login), REST API qatlami va alohida Admin boshqaruv paneliga ega.</span>
             <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
           </p>
           <div class="tech-tags">
-            <span class="tech-tag">Telegram Bot API</span>
-            <span class="tech-tag">Python</span>
-            <span class="tech-tag">File Conversion</span>
-            <span class="tech-tag">OCR &amp; Archive</span>
-            <span class="tech-tag">Linux Server</span>
+            <span class="tech-tag">React &amp; Vite</span>
+            <span class="tech-tag">REST API</span>
+            <span class="tech-tag">Auth &amp; Admin</span>
+            <span class="tech-tag">Netlify</span>
           </div>
-          <a href="https://t.me/zip_pdf_docx_bot" class="project-link" target="_blank" rel="noopener noreferrer">
-            Botni ochish <span aria-hidden="true">↗</span>
-          </a>
+          <div class="project-links-row">
+            <a href="https://8-vazifa-loyihasi.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Jonli ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/Blogify_loyihasi_with_react" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
         </article>
 
-        <!-- PROJECT: House & Villa Interactive Gallery -->
-        <article class="project-card" data-project-id="house-gallery-slider">
+        <!-- 2. PROJECT: SutHACCP IoT Cloud Platform -->
+        <article class="project-card spotlight-card" data-project-id="suthaccp-cloud" data-category="react">
           <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-globe">🏡</span> Veb Platforma &amp; Fotogalereya</span>
+            <span class="badge-type badge-react"><span class="tg-sticker tg-anim-rocket">☁️</span> Next.js 15 • IoT • TS</span>
+            <span class="new-proj-pill">FLAGMAN</span>
           </div>
-          <h3 class="project-title">House &amp; Villa Gallery — Interaktiv Slayder Platformasi</h3>
+          <h3 class="project-title">SutHACCP IoT — Real-Vaqt Sifat &amp; Sensor Nazorati</h3>
           <p class="project-desc">
-            <span class="desc-text">Zamonaviy uylar va shinam villalar fotogalereyasini taqdim etuvchi interaktiv frontend platforma. JavaScript DOM manipulyatsiyasi orqali asosiy rasmni dinamik almashtirish, aktiv prevyuni ajratib ko'rsatish va qulay slayder navigatsiyasi bilan to'liq moslashuvchan (responsive) interfeys.</span>
+            <span class="desc-text">Sut sanoati korxonalari uchun ISO 22000:2018 / HACCP xavfsizlik standartlari va real vaqtda IoT datchiklarni monitoring qiluvchi multi-tenant tizim. Next.js 15 (App Router), React 19, strict TypeScript, PostgreSQL, MQTT Worker, SSE va Docker bilan qurilgan.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Next.js 15</span>
+            <span class="tech-tag">React 19 &amp; TS</span>
+            <span class="tech-tag">PostgreSQL</span>
+            <span class="tech-tag">MQTT &amp; Docker</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://github.com/Hasanboy-Homidjonov/SutHACCP-cloud-deploy" class="project-link" target="_blank" rel="noopener noreferrer">
+              GitHub arxitekturasini ko'rish <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 3. PROJECT: Writing Master AI -->
+        <article class="project-card spotlight-card" data-project-id="master-writing" data-category="edtech">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-tools">✍️</span> 5D AI Essay Platform</span>
+            <span class="new-proj-pill">AI + ANTI-CHEAT</span>
+          </div>
+          <h3 class="project-title">Writing Master AI — 5D Insho Baholash Platformasi</h3>
+          <p class="project-desc">
+            <span class="desc-text">Ingliz tili insholarini 5 o'lchovli (5D) AI tahlil qiluvchi, Anti-Cheat rejimi, Auth Gate, Admin Panel va tezkor UZ/EN/RU uch tilli interfeysga ega React + TypeScript + Tailwind CSS + Node.js ta'lim platformasi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">React &amp; TS</span>
+            <span class="tech-tag">Tailwind CSS</span>
+            <span class="tech-tag">Node.js AI</span>
+            <span class="tech-tag">Anti-Cheat</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://sceptical-write-master-path.base44.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Platformani ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/Writing-Master-AI" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 4. PROJECT: FileMaster | PDF • DOCX • ZIP -->
+        <article class="project-card spotlight-card" data-project-id="filemaster-bot" data-category="bot">
+          <div class="project-card-top">
+            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">📁</span> Telegram Bot &amp; OCR</span>
+            <span class="new-proj-pill pill-live">24/7 LIVE</span>
+          </div>
+          <h3 class="project-title">FileMaster | PDF • DOCX • ZIP — Konverter &amp; OCR Boti</h3>
+          <p class="project-desc">
+            <span class="desc-text">Fayllarni konvertatsiya qilish (PDF, DOCX, rasmlar), hajmini sifatli siqish (compress), ZIP arxivlar yaratish hamda rasmlardan matn ajratib olish (OCR) imkoniyatlariga ega ko'p funksiyali Telegram bot. Linux VPS serverda 24/7 ishga tushirilgan.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">Telegram Bot API</span>
+            <span class="tech-tag">OCR &amp; Archive</span>
+            <span class="tech-tag">Linux VPS</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://t.me/zip_pdf_docx_bot" class="project-link" target="_blank" rel="noopener noreferrer">
+              Botni ochish <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 5. PROJECT: MAYNOOTH Furniture E-Commerce -->
+        <article class="project-card spotlight-card" data-project-id="maynooth-ecommerce" data-category="react">
+          <div class="project-card-top">
+            <span class="badge-type badge-react"><span class="tg-sticker tg-anim-sparkle">🛋️</span> React E-Commerce</span>
+          </div>
+          <h3 class="project-title">MAYNOOTH — Zamonaviy Mebel E-Commerce (React)</h3>
+          <p class="project-desc">
+            <span class="desc-text">Mebel va interyer mahsulotlari uchun React + Vite yordamida yaratilgan zamonaviy onlayn do'kon ("Your Best Value Products"). Kategoriya navigatsiyasi, promo bannerlar va responsiv dizayn.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">React &amp; Vite</span>
+            <span class="tech-tag">E-Commerce</span>
+            <span class="tech-tag">UI/UX</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://maynooth-loyihasi.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Saytni ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/MAYNOOTH_loyihasi" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 6. PROJECT: React Employee & Admin Dashboard -->
+        <article class="project-card spotlight-card" data-project-id="react-admin-table" data-category="react">
+          <div class="project-card-top">
+            <span class="badge-type badge-react"><span class="tg-sticker tg-anim-tools">⚛️</span> React CRUD Dashboard</span>
+          </div>
+          <h3 class="project-title">Employee &amp; Admin Panel — React Boshqaruv Jadvali</h3>
+          <p class="project-desc">
+            <span class="desc-text">Xodimlar va foydalanuvchilarni boshqarish uchun React + Vite'da yaratilgan Dark UI jadval tizimi. Avatarlar, User/Admin rollari, lavozim va manzil maydonlari hamda tahrirlash (Edit) amallari.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">React &amp; Vite</span>
+            <span class="tech-tag">Role Badges</span>
+            <span class="tech-tag">Dark UI</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://4-vazifa-react.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Panelni ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/4-oy-4-vazifa-react" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 7. PROJECT: Akademnashr React Bookstore -->
+        <article class="project-card spotlight-card" data-project-id="akademnashr-react" data-category="react">
+          <div class="project-card-top">
+            <span class="badge-type badge-react"><span class="tg-sticker tg-anim-globe">📖</span> React Bookstore</span>
+          </div>
+          <h3 class="project-title">Akademnashr — Onlayn Kitoblar Do'koni (React)</h3>
+          <p class="project-desc">
+            <span class="desc-text">Akademnashr nashriyoti uchun React va Vite komponent arxitekturasi asosida ishlab chiqilgan tezkor, responsiv onlayn kitoblar vitrinasi va buyurtma platformasi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">React &amp; Vite</span>
+            <span class="tech-tag">Component UI</span>
+            <span class="tech-tag">Responsive</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://akademnashr-with-react.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Saytni ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/Akademnashr_loyihasi_with_React" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 8. PROJECT: B1 English Practice / LVLexicon Vault -->
+        <article class="project-card spotlight-card" data-project-id="b1-english-vocab" data-category="edtech">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-globe">🇬🇧</span> FastAPI • EdTech</span>
+          </div>
+          <h3 class="project-title">LVLexicon Vault &amp; B1 English Practice Hub</h3>
+          <p class="project-desc">
+            <span class="desc-text">Ingliz tili B1 darajasi o'rganuvchilari uchun Unitlar bo'yicha lug'at, interaktiv test va reading mashg'ulotlari platformasi. Backend qismi Python (FastAPI, SQLAlchemy, Alembic, Docker) arxitekturasida qurilgan.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">FastAPI</span>
+            <span class="tech-tag">SQLAlchemy</span>
+            <span class="tech-tag">Docker</span>
+            <span class="tech-tag">EdTech</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://b1-vocab.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Platformani ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/LVLexicon-Vault" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 9. PROJECT: Where in the World REST Countries -->
+        <article class="project-card spotlight-card" data-project-id="rest-countries-imtihon3" data-category="web">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-globe">🌍</span> REST API Explorer</span>
+          </div>
+          <h3 class="project-title">Where in the World? — REST Countries Explorer</h3>
+          <p class="project-desc">
+            <span class="desc-text">Dunyo davlatlari katalogini real vaqtda taqdim etuvchi REST API ilovasi. Jonli qidiruv, mintaqalar bo'yicha filtrlash, Dark/Light rejim va har bir davlat haqida batafsil kartochkalar.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">REST API</span>
+            <span class="tech-tag">JavaScript</span>
+            <span class="tech-tag">Dark/Light UI</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://hasanboy-imtihon-3.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Platformani ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/Imtihon-3" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 10. PROJECT: CRM Customers Dashboard -->
+        <article class="project-card spotlight-card" data-project-id="crm-dashboard-7dars" data-category="web">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-chart">📊</span> SaaS CRM Dashboard</span>
+          </div>
+          <h3 class="project-title">CRM Customers Dashboard — Mijozlar Boshqaruv Paneli</h3>
+          <p class="project-desc">
+            <span class="desc-text">Sidebar navigatsiyasi, KPI ko'rsatkich kartalari (Total Members, Active Now) hamda mijozlar katalogi jadvaliga ega zamonaviy SaaS/CRM dashboard interfeysi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">CRM Dashboard</span>
+            <span class="tech-tag">KPI Analytics</span>
+            <span class="tech-tag">JavaScript</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://7-dars-vazifasi-loyiha.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Dashboardni ochish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/7-dars-vazifasi" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 11. PROJECT: DevFinder GitHub User Search -->
+        <article class="project-card spotlight-card" data-project-id="devfinder-github-app" data-category="web">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-laptop">🔎</span> GitHub API App</span>
+          </div>
+          <h3 class="project-title">DevFinder — GitHub Dasturchilar Qidiruv Ilovasi</h3>
+          <p class="project-desc">
+            <span class="desc-text">Istalgan GitHub foydalanuvchisini username orqali tezkor qidiruvchi va uning repozitoriylari, obunachilari, bio hamda havolalarini zamonaviy Dark UI kartasida chiqaruvchi REST API ilovasi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">GitHub API</span>
+            <span class="tech-tag">Async JS</span>
+            <span class="tech-tag">Dark Mode UI</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://hasanboys-devfinder.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Ilovani sinash <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 12. PROJECT: USHLA! 2-Minute Web Game -->
+        <article class="project-card spotlight-card" data-project-id="ushla-web-game" data-category="web">
+          <div class="project-card-top">
+            <span class="badge-type badge-game"><span class="tg-sticker tg-anim-zap">🎮</span> Arcade Web Game</span>
+          </div>
+          <h3 class="project-title">USHLA! — 2 Daqiqalik Marafon Web O'yini</h3>
+          <p class="project-desc">
+            <span class="desc-text">Tezkor reaksiyaga asoslangan zamonaviy qora temali brauzer o'yini. 2 daqiqalik taymer, tangalar yig'ish, kombo bonus ko'paytirgich va LocalStorage orqali shaxsiy rekord saqlash tizimi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">JS Game Loop</span>
+            <span class="tech-tag">Combo &amp; Timer</span>
+            <span class="tech-tag">High Score</span>
+            <span class="tech-tag">Netlify</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://ushla.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              O'yinni o'ynash <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 13. PROJECT: SmartHR (Base44 + AI) -->
+        <article class="project-card spotlight-card" data-project-id="smarthr-ai" data-category="bot">
+          <div class="project-card-top">
+            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">🤖</span> AI &amp; SaaS Platform</span>
+          </div>
+          <h3 class="project-title">SmartHR — AI Recruitment Platform &amp; Bot</h3>
+          <p class="project-desc">
+            <span class="desc-text">Telegram bot (UZ/RU/EN) va Gemini AI integratsiyasiga ega avtomatlashtirilgan kadrlar tanlash tizimi. Korrupsiyaga qarshi anonim baholash, avtomatik saralash va interaktiv suhbat rejalashtirish dashboardi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Gemini AI</span>
+            <span class="tech-tag">Telegram Webhook</span>
+            <span class="tech-tag">Base44 SaaS</span>
+            <span class="tech-tag">i18n</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://festive-smart-hire-flow.base44.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Platformani ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://t.me/smarthr_recruiting_bot" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="Telegram Bot">
+              Bot ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 14. PROJECT: Pre-Intermediate Learning Hub -->
+        <article class="project-card spotlight-card" data-project-id="pre-intermedate-vu0r" data-category="edtech">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-globe">📚</span> EdTech Platform</span>
+          </div>
+          <h3 class="project-title">Pre-Intermediate Learning &amp; Test Hub</h3>
+          <p class="project-desc">
+            <span class="desc-text">Ingliz tili Pre-Intermediate bosqichi o'quvchilari uchun bo'limlar bo'yicha amaliy mashg'ulotlar, grammatik testlar va natijalar tahliliga ega to'liq ta'lim platformasi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Full-Stack</span>
+            <span class="tech-tag">Interactive Quiz</span>
+            <span class="tech-tag">EdTech</span>
+            <span class="tech-tag">Render Cloud</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://pre-intermedate-vu0r.onrender.com" class="project-link" target="_blank" rel="noopener noreferrer">
+              Platformani ko'rish <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://github.com/Hasanboy-Homidjonov/Pre-Intermedate" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="GitHub manba kodi">
+              GitHub ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 15. PROJECT: English Grammar Mastery -->
+        <article class="project-card spotlight-card" data-project-id="grammar-mastery" data-category="edtech">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-sparkle">✨</span> Grammar Quiz</span>
+          </div>
+          <h3 class="project-title">English Grammar Mastery — Hover-to-Translate Quiz</h3>
+          <p class="project-desc">
+            <span class="desc-text">3 xil qiyinlik darajasidagi 30 ta interaktiv grammatika testi, so'zlar ustiga kursorni olib borganda avtomatik tarjima ko'rsatish (hover-to-translate) va tezkor tahlil tizimi.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Hover Translate</span>
+            <span class="tech-tag">Grammar Quiz</span>
+            <span class="tech-tag">Base44</span>
+            <span class="tech-tag">EdTech</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://grammar-mastery-flow.base44.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Platformani ko'rish <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 16. PROJECT: House & Villa Interactive Gallery -->
+        <article class="project-card spotlight-card" data-project-id="house-gallery-slider" data-category="web">
+          <div class="project-card-top">
+            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-globe">🏡</span> Interactive Gallery</span>
+          </div>
+          <h3 class="project-title">House &amp; Villa Gallery — Interaktiv Slayder</h3>
+          <p class="project-desc">
+            <span class="desc-text">Zamonaviy uylar va shinam villalar fotogalereyasi. JavaScript DOM orqali asosiy rasmni dinamik almashtirish, aktiv prevyuni ajratib ko'rsatish va qulay slayder navigatsiyasi.</span>
             <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
           </p>
           <div class="tech-tags">
             <span class="tech-tag">JavaScript DOM</span>
-            <span class="tech-tag">HTML5 &amp; CSS3</span>
             <span class="tech-tag">Interactive Slider</span>
             <span class="tech-tag">Responsive UI</span>
             <span class="tech-tag">Netlify</span>
           </div>
-          <a href="https://hasanboy-8-dars-vazifasi.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
-            Platformani ko'rish <span aria-hidden="true">↗</span>
-          </a>
+          <div class="project-links-row">
+            <a href="https://hasanboy-8-dars-vazifasi.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
+              Platformani ko'rish <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </article>
 
-        <!-- PROJECT: Pre-Intermediate Test Only -->
-        <article class="project-card" data-project-id="pre-intermediate-test-only">
+        <!-- 17. PROJECT: Nazoratchilar & Referal Boti -->
+        <article class="project-card spotlight-card" data-project-id="nazoratchilar-bot" data-category="bot">
           <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-rocket">📝</span> English &amp; Test Platform</span>
+            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">🛡️</span> Moderation &amp; Referal</span>
           </div>
-          <h3 class="project-title">Pre-Intermediate Test Only — Ingliz Tili Sinov Platformasi</h3>
+          <h3 class="project-title">Nazoratchilar &amp; Referal — Guruh Boshqaruv Botlari</h3>
           <p class="project-desc">
-            <span class="desc-text">Pre-Intermediate darajasidagi ingliz tili o'rganuvchilari uchun maxsus onlayn test sinovi platformasi. Grammatika, leksika va interaktiv savollar orqali bilim darajasini avtomatik aniqlovchi qulay tizim.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">English Test</span>
-            <span class="tech-tag">Interactive Quiz</span>
-            <span class="tech-tag">EdTech</span>
-            <span class="tech-tag">Web App</span>
-          </div>
-          <a href="https://pre-intermediate-test-only.onrender.com" class="project-link" target="_blank" rel="noopener noreferrer">
-            Platformani ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: Pre-Intermediate Learning Hub -->
-        <article class="project-card" data-project-id="pre-intermedate-vu0r">
-          <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-globe">📚</span> English Learning Platform</span>
-          </div>
-          <h3 class="project-title">Pre-Intermediate Learning &amp; Test Hub — O'quv Platformasi</h3>
-          <p class="project-desc">
-            <span class="desc-text">Ingliz tili Pre-Intermediate bosqichi talabalari uchun yaratilgan keng qamrovli interaktiv ta'lim tizimi. Bo'limlar bo'yicha amaliy mashg'ulotlar, grammatik testlar va o'quv natijalari tahlili.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">English Learning</span>
-            <span class="tech-tag">Full-Stack</span>
-            <span class="tech-tag">Web App</span>
-            <span class="tech-tag">Interactive</span>
-          </div>
-          <a href="https://pre-intermedate-vu0r.onrender.com" class="project-link" target="_blank" rel="noopener noreferrer">
-            Platformani ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: Master Writing (Base44) -->
-        <article class="project-card" data-project-id="master-writing">
-          <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-tools">✍️</span> English &amp; Writing Platform</span>
-          </div>
-          <h3 class="project-title">Master Writing — Ingliz Tili Writing &amp; Essay Platformasi</h3>
-          <p class="project-desc">
-            <span class="desc-text">Ingliz tili o'rganuvchilar uchun insholar (essay) va akademik yozish ko'nikmalarini rivojlantiruvchi interaktiv Base44 platformasi. Fikrlarni ingliz tilida erkin va to'g'ri bayon qilish tizimi.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Base44</span>
-            <span class="tech-tag">English Learning</span>
-            <span class="tech-tag">Writing &amp; Essay</span>
-            <span class="tech-tag">EdTech</span>
-          </div>
-          <a href="https://sceptical-write-master-path.base44.app" class="project-link" target="_blank" rel="noopener noreferrer">
-            Platformani ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: English Grammar Mastery (Base44) -->
-        <article class="project-card" data-project-id="grammar-mastery">
-          <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-sparkle">✨</span> English &amp; Grammar Quiz</span>
-          </div>
-          <h3 class="project-title">English Grammar Mastery — Interaktiv Grammatika Quiz</h3>
-          <p class="project-desc">
-            <span class="desc-text">Ingliz tili grammatikasini o'rganuvchilar uchun 3 xil qiyinlik darajasidagi (Oson, O'rta, Murakkab) 30 ta interaktiv test, so'zlar ustiga borganda tarjima ko'rsatish (hover-to-translate) va tezkor tahlil platformasi.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Base44</span>
-            <span class="tech-tag">English Grammar</span>
-            <span class="tech-tag">Hover Translate</span>
-            <span class="tech-tag">Interactive Quiz</span>
-          </div>
-          <a href="https://grammar-mastery-flow.base44.app" class="project-link" target="_blank" rel="noopener noreferrer">
-            Platformani ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: SmartHR (Base44 + AI) -->
-        <article class="project-card" data-project-id="smarthr-ai">
-          <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-bot">🤖</span> AI &amp; SaaS Platform</span>
-          </div>
-          <h3 class="project-title">SmartHR — AI Recruitment Platform</h3>
-          <p class="project-desc">
-            <span class="desc-text">Telegram bot va Gemini AI integratsiyasiga ega avtomatlashtirilgan kadrlar tanlash tizimi. Korrupsiyaga qarshi avtomatik saralash, anonim baholash rejimi va interaktiv suhbat rejalashtirish dashboardi.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Base44</span>
-            <span class="tech-tag">Gemini AI</span>
-            <span class="tech-tag">Telegram Bot API</span>
-            <span class="tech-tag">Webhook</span>
-          </div>
-          <a href="https://festive-smart-hire-flow.base44.app" class="project-link" target="_blank" rel="noopener noreferrer">
-            Platformani ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: JavaScript Algorithm & Practice Repo -->
-        <article class="project-card" data-project-id="js-algorithms">
-          <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-laptop">💻</span> JavaScript Lab</span>
-          </div>
-          <h3 class="project-title">JavaScript Amaliy Masalalar &amp; Algoritmlar Hubi</h3>
-          <p class="project-desc">
-            <span class="desc-text">JavaScript-da massivlar (Array), satrlar (String) va ma'lumotlar bilan ishlash bo'yicha real amaliy misollar, algoritmik masalalar va toza kod yechimlaridan iborat interaktiv to'plam.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">JavaScript</span>
-            <span class="tech-tag">Array &amp; String</span>
-            <span class="tech-tag">Amaliy Masalalar</span>
-            <span class="tech-tag">Algoritmlar</span>
-            <span class="tech-tag">GitHub</span>
-          </div>
-          <a href="https://github.com/Hasanboy-Homidjonov/JS_Array_String.git" class="project-link" target="_blank" rel="noopener noreferrer">
-            GitHub Repositoriyani ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: SmartHR Recruitment Bot -->
-        <article class="project-card" data-project-id="smarthr-bot">
-          <div class="project-card-top">
-            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">🤖</span> Telegram Bot &amp; AI</span>
-          </div>
-          <h3 class="project-title">SmartHR Recruitment Bot</h3>
-          <p class="project-desc">
-            <span class="desc-text">Nomzodlardan rezyume va test ma'lumotlarini qabul qilib, ularni Base44 AI tizimiga uzatuvchi ko'p tilli (UZ / RU / EN) rekruting boti. Nomzodning shaxsiy chatiga interaktiv xabarlar, natijalar va emojili reaksiyalar (🎉 / 😢) yuboradi.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Telegram Bot API</span>
-            <span class="tech-tag">Webhook</span>
-            <span class="tech-tag">Automation</span>
-            <span class="tech-tag">i18n</span>
-          </div>
-          <a href="https://t.me/smarthr_recruiting_bot" class="project-link" target="_blank" rel="noopener noreferrer">
-            Botni ochish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: Interactive Web Platform -->
-        <article class="project-card" data-project-id="interactive-web">
-          <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-globe">🌐</span> Veb Loyiha</span>
-          </div>
-          <h3 class="project-title">Interactive Web Platform</h3>
-          <p class="project-desc">
-            <span class="desc-text">Foydalanuvchi bilan interaktiv aloqada bo'ladigan zamonaviy frontend veb-platforma. Moslashuvchan va toza arxitektura.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">HTML5</span>
-            <span class="tech-tag">CSS3</span>
-            <span class="tech-tag">JavaScript</span>
-          </div>
-          <a href="https://stellar-narwhal-97aae4.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
-            Ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: Modern Animated Interface -->
-        <article class="project-card" data-project-id="animated-interface">
-          <div class="project-card-top">
-            <span class="badge-type badge-web"><span class="tg-sticker tg-anim-zap">⚡</span> Veb Loyiha</span>
-          </div>
-          <h3 class="project-title">Modern Animated Interface</h3>
-          <p class="project-desc">
-            <span class="desc-text">Chiroyli animatsiyalar va zamonaviy UI/UX standartlari asosida yaratilgan interfeys. Barcha qurilmalarga to'liq moslashgan.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Responsive Web</span>
-            <span class="tech-tag">CSS Animation</span>
-          </div>
-          <a href="https://soft-conkies-9c307f.netlify.app" class="project-link" target="_blank" rel="noopener noreferrer">
-            Ko'rish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: Qo'shiqlar Saqlovchi Bot -->
-        <article class="project-card" data-project-id="qoshiqlar-bot">
-          <div class="project-card-top">
-            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">🎵</span> Telegram Bot</span>
-          </div>
-          <h3 class="project-title">Qo'shiqlar Saqlovchi Bot</h3>
-          <p class="project-desc">
-            <span class="desc-text">Sevimli musiqalarni tezkor qidirish, yuklab olish va shaxsiy arxivga saqlash uchun mo'ljallangan avtomatlashtirilgan bot.</span>
+            <span class="desc-text">Telegram guruhlar tartibini nazorat qiluvchi, spam/havolalarni filtrlovchi hamda shaxsiy referal havolalar orqali a'zolar statistikasini yurituvchi Python (Aiogram) botlar tizimi.</span>
             <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
           </p>
           <div class="tech-tags">
             <span class="tech-tag">Python</span>
+            <span class="tech-tag">Aiogram</span>
+            <span class="tech-tag">Anti-Spam</span>
+            <span class="tech-tag">Referral Analytics</span>
+          </div>
+          <div class="project-links-row">
+            <a href="https://t.me/Nazoratchilari_bot" class="project-link" target="_blank" rel="noopener noreferrer">
+              Nazoratchi Bot <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://t.me/Guruhlari_bot" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="Referal Boti">
+              Referal Bot ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- 18. PROJECT: E-Kutubxona & Qo'shiqlar Botlari -->
+        <article class="project-card spotlight-card" data-project-id="ekutubxona-bot" data-category="bot">
+          <div class="project-card-top">
+            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">📚</span> Media &amp; Library Bots</span>
+          </div>
+          <h3 class="project-title">E-Kutubxona &amp; Musiqa Arxiv Telegram Botlari</h3>
+          <p class="project-desc">
+            <span class="desc-text">Elektron kitoblar katalogi va sevimli musiqalarni tezkor qidirish, yuklab olish hamda MySQL ma'lumotlar bazasida saqlash imkoniyatiga ega avtomatlashtirilgan Python Telegram botlari.</span>
+            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Python</span>
+            <span class="tech-tag">MySQL Database</span>
             <span class="tech-tag">Telegram API</span>
           </div>
-          <a href="https://t.me/qoshiqlar_saqla_bot" class="project-link" target="_blank" rel="noopener noreferrer">
-            Botni ochish <span aria-hidden="true">↗</span>
-          </a>
+          <div class="project-links-row">
+            <a href="https://t.me/uz_ekutubxona_bot" class="project-link" target="_blank" rel="noopener noreferrer">
+              E-Kutubxona Bot <span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://t.me/qoshiqlar_saqla_bot" class="project-repo-link" target="_blank" rel="noopener noreferrer" title="Qo'shiqlar Boti">
+              Musiqa Bot ↗
+            </a>
+          </div>
         </article>
 
-        <!-- PROJECT: Nazoratchilar Boti -->
-        <article class="project-card" data-project-id="nazoratchilar-bot">
-          <div class="project-card-top">
-            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">🛡️</span> Telegram Bot</span>
-          </div>
-          <h3 class="project-title">Nazoratchilar Boti</h3>
-          <p class="project-desc">
-            <span class="desc-text">Telegram guruhlar tartibini nazorat qiluvchi, havolalar, spam va taqiqlangan so'zlarni filtrlovchi intellektual bot.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
+      </div>
+
+      <!-- BO'SH NATIJA HOLATI (Qidiruvda topilmasa) -->
+      <div class="projects-empty-state" id="projectsEmptyState" style="display: none;">
+        <span class="empty-icon">🔍</span>
+        <h4>Mos loyiha topilmadi</h4>
+        <p>Boshqa kalit so'z bilan qidiring yoki barcha toifalarni ko'ring.</p>
+        <button type="button" class="btn btn-primary" id="resetProjectsFilterBtn">Barchasini ko'rsatish</button>
+      </div>
+
+      <!-- KO'PROQ KO'RISH TUGMASI -->
+      <div class="projects-expand-wrap" id="projectsExpandWrap">
+        <button type="button" class="btn-expand-projects" id="toggleAllProjectsBtn">
+          <span id="expandProjectsLabel">Barcha 18 ta sara loyihani ko'rish</span>
+          <span class="expand-arrow" id="expandProjectsArrow">↓</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: YAKUNIY REKLAMA & BOG'LANISH MEGA-CTA BANNERI -->
+  <section class="section final-cta-section reveal-section" aria-label="Hamkorlik va buyurtma reklamasi">
+    <div class="container">
+      <div class="final-cta-card spotlight-card">
+        <div class="final-cta-glow glow-left" aria-hidden="true"></div>
+        <div class="final-cta-glow glow-right" aria-hidden="true"></div>
+        <div class="final-cta-content">
+          <span class="final-cta-pill">
+            <span class="promo-live-dot"></span>
+            Hozir yangi buyurtmalar qabul qilinyapti • 2026
+          </span>
+          <h2 class="final-cta-title">
+            G'oyangiz bormi? Uni bugunoq <span class="text-gradient">jonli va daromadli loyihaga</span> aylantiramiz!
+          </h2>
+          <p class="final-cta-desc">
+            Zamonaviy React/Full-Stack veb-sayt, biznesingizni avtomatlashtiruvchi 24/7 Telegram AI bot yoki startap MVP kerakmi? Menga yozing — <strong>birinchi konsultatsiya va texnik reja 100% BEPUL</strong>!
           </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Python</span>
-            <span class="tech-tag">Moderation Bot</span>
+          <div class="final-cta-buttons">
+            <a href="https://t.me/KhomidjonovH?text=Salom%20Hasanboy!%20Yangi%20loyiha%20bo'yicha%20bepul%20konsultatsiya%20olmoqchiman." target="_blank" rel="noopener noreferrer" class="btn-mega-primary">
+              <span>✈️ Telegramda yozish (@KhomidjonovH)</span>
+              <span>↗</span>
+            </a>
+            <a href="tel:+998774597750" class="btn-mega-secondary">
+              <span>📞 +998 77 459 77 50</span>
+            </a>
+            <a href="hasanboy.pdf" download="Hasanboy_Homidjonov_CV_2026.pdf" target="_blank" class="btn-mega-outline">
+              <span>📄 Yangilangan CV (PDF)</span>
+            </a>
           </div>
-          <a href="https://t.me/Nazoratchilari_bot" class="project-link" target="_blank" rel="noopener noreferrer">
-            Botni ochish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: Referal Boti -->
-        <article class="project-card" data-project-id="referal-bot">
-          <div class="project-card-top">
-            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">🎁</span> Telegram Bot</span>
-          </div>
-          <h3 class="project-title">Referal Boti</h3>
-          <p class="project-desc">
-            <span class="desc-text">Shaxsiy referal havolalar orqali taklif qilingan a'zolar hisobini yurituvchi va ball/statistika hisoblovchi avtomatlashtirilgan bot.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Python</span>
-            <span class="tech-tag">Group Management</span>
-          </div>
-          <a href="https://t.me/Guruhlari_bot" class="project-link" target="_blank" rel="noopener noreferrer">
-            Botni ochish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
-        <!-- PROJECT: E-Kutubxona Boti -->
-        <article class="project-card" data-project-id="ekutubxona-bot">
-          <div class="project-card-top">
-            <span class="badge-type badge-bot"><span class="tg-sticker tg-anim-bot">📚</span> Telegram Bot</span>
-          </div>
-          <h3 class="project-title">E-Kutubxona Boti</h3>
-          <p class="project-desc">
-            <span class="desc-text">Foydalanuvchilarga elektron kitoblar katalogini taqdim etuvchi, qulay qidiruv va yuklab olish imkoniyatiga ega interaktiv kutubxona boti.</span>
-            <button type="button" class="btn-card-more" aria-label="Batafsil ma'lumot">... batafsil</button>
-          </p>
-          <div class="tech-tags">
-            <span class="tech-tag">Python</span>
-            <span class="tech-tag">Database</span>
-            <span class="tech-tag">Library System</span>
-          </div>
-          <a href="https://t.me/uz_ekutubxona_bot" class="project-link" target="_blank" rel="noopener noreferrer">
-            Botni ochish <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-
+        </div>
       </div>
     </div>
   </section>

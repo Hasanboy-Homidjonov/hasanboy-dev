@@ -864,12 +864,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Umumiy loyihalar sonini yangilash (agar stat pill mavjud bo'lsa)
+  // Umumiy loyihalar sonini va filtr hisoblagichlarini yangilash
   function updateProjectsCount() {
     const statEl = document.getElementById('projectsCountStat');
-    if (!statEl || !projectGrid) return;
-    const visibleCards = projectGrid.querySelectorAll('.project-card:not([style*="display: none"])');
-    statEl.textContent = `${visibleCards.length}+ Namunaviy Ishlar`;
+    if (!projectGrid) return;
+    const allCards = Array.from(projectGrid.querySelectorAll('.project-card:not(.preview-card)'));
+    const matchingCards = allCards.filter(card => !card.classList.contains('is-filter-hidden'));
+    if (statEl) {
+      statEl.textContent = `${matchingCards.length} ta loyiha`;
+    }
+    // Kategoriya hisoblagichlarini yangilash
+    const countBadges = document.querySelectorAll('.filter-count[data-count-for]');
+    countBadges.forEach(badge => {
+      const cat = badge.getAttribute('data-count-for');
+      if (cat === 'all') {
+        badge.textContent = allCards.length;
+      } else {
+        badge.textContent = allCards.filter(c => (c.getAttribute('data-category') || 'web') === cat).length;
+      }
+    });
   }
 
   // Yangi loyiha kartochkasining HTML shablonini yasash
@@ -1356,15 +1369,16 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="section-tag-pill tag-purple"><span class="tg-sticker tg-anim-tools">🛠️</span> Stack &amp; Texnologiyalar</span>
             <h4 class="modal-section-heading">Amaliy Ko'nikmalarim</h4>
             <div class="modal-tech-pills">
-              <span class="modal-pill pill-blue">React.js &amp; Frontend</span>
+              <span class="modal-pill pill-blue">React 19 &amp; Next.js 15</span>
+              <span class="modal-pill pill-blue">TypeScript &amp; Vite</span>
+              <span class="modal-pill pill-blue">Tailwind CSS &amp; UI/UX</span>
               <span class="modal-pill pill-blue">JavaScript (ES6+)</span>
-              <span class="modal-pill pill-blue">HTML5 &amp; CSS3</span>
-              <span class="modal-pill pill-blue">Responsive Web UI/UX</span>
-              <span class="modal-pill pill-green">Python (Aiogram 2.x &amp; 3.x)</span>
-              <span class="modal-pill pill-green">Telegram Bot API &amp; Webhooks</span>
-              <span class="modal-pill pill-purple">MySQL Ma'lumotlar Bazasi</span>
-              <span class="modal-pill pill-purple">REST API &amp; JSON</span>
-              <span class="modal-pill pill-amber">Git &amp; GitHub</span>
+              <span class="modal-pill pill-green">Python (FastAPI &amp; Aiogram)</span>
+              <span class="modal-pill pill-green">Telegram Bot API &amp; Gemini AI</span>
+              <span class="modal-pill pill-purple">PostgreSQL &amp; MySQL</span>
+              <span class="modal-pill pill-purple">Docker, MQTT IoT &amp; REST API</span>
+              <span class="modal-pill pill-amber">Git/GitHub (66+ Repo) &amp; Netlify</span>
+              <span class="modal-pill pill-amber">Linux VPS &amp; Render Cloud</span>
             </div>
           </div>
 
@@ -1567,4 +1581,246 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initSequentialSocialWave();
+
+  // ====================================================
+  // 12. 2026 MODERN UX: PROMO RIBBON, SCROLL PROGRESS,
+  //     FILTERS, SEARCH, SPOTLIGHT, REVEAL & RESUME MODAL
+  // ====================================================
+
+  // 12.1 Top Promo Ribbon yopish
+  const topPromoRibbon = document.getElementById('topPromoRibbon');
+  const closeTopPromoBtn = document.getElementById('closeTopPromoBtn');
+  if (topPromoRibbon && closeTopPromoBtn) {
+    if (sessionStorage.getItem('hasanboy_top_promo_closed') === '1') {
+      topPromoRibbon.classList.add('is-hidden');
+    }
+    closeTopPromoBtn.addEventListener('click', () => {
+      topPromoRibbon.classList.add('is-hidden');
+      sessionStorage.setItem('hasanboy_top_promo_closed', '1');
+    });
+  }
+
+  // 12.2 Scroll Progress Bar
+  const scrollProgressBar = document.getElementById('scrollProgressBar');
+  if (scrollProgressBar) {
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      scrollProgressBar.style.width = `${percent}%`;
+    }, { passive: true });
+  }
+
+  // 12.3 Interactive Project Filters, Live Search & Expand/Collapse
+  const filterTabsContainer = document.getElementById('projectFilterTabs');
+  const projectSearchInput = document.getElementById('projectSearchInput');
+  const projectsEmptyState = document.getElementById('projectsEmptyState');
+  const resetProjectsFilterBtn = document.getElementById('resetProjectsFilterBtn');
+  const projectsExpandWrap = document.getElementById('projectsExpandWrap');
+  const toggleAllProjectsBtn = document.getElementById('toggleAllProjectsBtn');
+  const expandProjectsLabel = document.getElementById('expandProjectsLabel');
+
+  const INITIAL_VISIBLE_COUNT = 12;
+  let activeCategory = 'all';
+  let activeQuery = '';
+  let isExpandedAll = false;
+
+  function applyProjectFilters() {
+    if (!projectGrid) return;
+    const cards = Array.from(projectGrid.querySelectorAll('.project-card:not(.preview-card)'));
+    const query = activeQuery.trim().toLowerCase();
+    const matched = [];
+
+    cards.forEach(card => {
+      const cat = card.getAttribute('data-category') || 'web';
+      const text = card.textContent.toLowerCase();
+      const catMatch = activeCategory === 'all' || cat === activeCategory;
+      const queryMatch = !query || text.includes(query);
+
+      if (catMatch && queryMatch) {
+        card.classList.remove('is-filter-hidden');
+        matched.push(card);
+      } else {
+        card.classList.add('is-filter-hidden');
+        card.classList.remove('is-collapsed-hidden');
+      }
+    });
+
+    // Agar "all" va qidiruv bo'sh bo'lsa, dastlabki 12 tani ko'rsatib, qolganini tugma bilan ochamiz
+    const shouldCollapse = activeCategory === 'all' && !query && !isExpandedAll && matched.length > INITIAL_VISIBLE_COUNT;
+
+    matched.forEach((card, idx) => {
+      if (shouldCollapse && idx >= INITIAL_VISIBLE_COUNT) {
+        card.classList.add('is-collapsed-hidden');
+      } else {
+        card.classList.remove('is-collapsed-hidden');
+      }
+    });
+
+    if (projectsEmptyState) {
+      projectsEmptyState.style.display = matched.length === 0 ? 'block' : 'none';
+    }
+
+    if (projectsExpandWrap && toggleAllProjectsBtn && expandProjectsLabel) {
+      if (activeCategory === 'all' && !query && matched.length > INITIAL_VISIBLE_COUNT) {
+        projectsExpandWrap.style.display = 'flex';
+        toggleAllProjectsBtn.classList.toggle('is-expanded', isExpandedAll);
+        expandProjectsLabel.textContent = isExpandedAll
+          ? "Qisqartirib ko'rsatish"
+          : `Barcha ${matched.length} ta loyihani ko'rish`;
+      } else {
+        projectsExpandWrap.style.display = 'none';
+      }
+    }
+
+    updateProjectsCount();
+  }
+
+  if (filterTabsContainer) {
+    filterTabsContainer.addEventListener('click', (e) => {
+      const tab = e.target.closest('.filter-tab');
+      if (!tab) return;
+      activeCategory = tab.getAttribute('data-filter') || 'all';
+      filterTabsContainer.querySelectorAll('.filter-tab').forEach(btn => {
+        const isAct = btn === tab;
+        btn.classList.toggle('is-active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      applyProjectFilters();
+    });
+  }
+
+  if (projectSearchInput) {
+    projectSearchInput.addEventListener('input', () => {
+      activeQuery = projectSearchInput.value || '';
+      applyProjectFilters();
+    });
+  }
+
+  if (resetProjectsFilterBtn) {
+    resetProjectsFilterBtn.addEventListener('click', () => {
+      activeCategory = 'all';
+      activeQuery = '';
+      if (projectSearchInput) projectSearchInput.value = '';
+      if (filterTabsContainer) {
+        filterTabsContainer.querySelectorAll('.filter-tab').forEach(btn => {
+          const isAll = btn.getAttribute('data-filter') === 'all';
+          btn.classList.toggle('is-active', isAll);
+          btn.setAttribute('aria-selected', isAll ? 'true' : 'false');
+        });
+      }
+      applyProjectFilters();
+    });
+  }
+
+  if (toggleAllProjectsBtn) {
+    toggleAllProjectsBtn.addEventListener('click', () => {
+      isExpandedAll = !isExpandedAll;
+      applyProjectFilters();
+    });
+  }
+
+  applyProjectFilters();
+
+  // 12.4 Cursor Spotlight Glow Effect
+  document.addEventListener('mousemove', (e) => {
+    const card = e.target.closest('.spotlight-card');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+  }, { passive: true });
+
+  // 12.5 Scroll-Reveal & Animated Counters
+  const revealEls = document.querySelectorAll('.reveal-section');
+  if ('IntersectionObserver' in window && revealEls.length) {
+    const revealObs = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    revealEls.forEach(el => revealObs.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('is-revealed'));
+  }
+
+  const counterEls = document.querySelectorAll('.milestone-number[data-count-target]');
+  if ('IntersectionObserver' in window && counterEls.length) {
+    const counterObs = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.getAttribute('data-count-target'), 10);
+        const suffix = el.getAttribute('data-count-suffix') || '';
+        if (isNaN(target)) return;
+        const duration = 900;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = `${Math.max(1, Math.round(target * eased))}${suffix}`;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+        observer.unobserve(el);
+      });
+    }, { threshold: 0.3 });
+    counterEls.forEach(el => counterObs.observe(el));
+  }
+
+  // 12.6 Interactive Rezyume (CV) Preview Modal
+  const openResumePreviewBtn = document.getElementById('openResumePreviewBtn');
+  if (openResumePreviewBtn) {
+    openResumePreviewBtn.addEventListener('click', () => {
+      openModal({
+        title: 'Hasanboy Homidjonov — Rasmiy CV (2026)',
+        subtitle: 'Full-Stack • React • TypeScript & Python Bot Engineer',
+        contentHtml: `
+          <div class="cv-modal-grid">
+            <div class="cv-stat-box">
+              <strong>66+ GitHub Repozitoriy</strong>
+              <small>React, TypeScript, JS, Python, MySQL</small>
+            </div>
+            <div class="cv-stat-box">
+              <strong>36+ Jonli Veb Loyiha</strong>
+              <small>Netlify, Render Cloud &amp; Base44</small>
+            </div>
+            <div class="cv-stat-box">
+              <strong>10+ Telegram Bot &amp; AI</strong>
+              <small>FileMaster OCR, SmartHR AI, 24/7 VPS</small>
+            </div>
+            <div class="cv-stat-box">
+              <strong>TATU • Najot Ta'lim • Cambridge</strong>
+              <small>Software Engineering + English B2/C1</small>
+            </div>
+          </div>
+
+          <div class="modal-section-block">
+            <span class="section-tag-pill tag-blue">🚀 Asosiy Flagman Loyihalar</span>
+            <p class="modal-paragraph">
+              • <strong>Blogify (React + Vite)</strong> — Public, Auth &amp; Admin panelga ega zamonaviy blog platformasi<br>
+              • <strong>SutHACCP IoT</strong> — Next.js 15, React 19, TypeScript, PostgreSQL, MQTT &amp; Docker tizimi<br>
+              • <strong>Writing Master AI</strong> — 5D AI insho baholash, Anti-Cheat va Admin panel (React/TS/Node.js)<br>
+              • <strong>FileMaster Bot (@zip_pdf_docx_bot)</strong> — PDF/DOCX/ZIP konverter &amp; OCR (24/7 VPS)<br>
+              • <strong>LVLexicon Vault (FastAPI/Docker), MAYNOOTH, Akademnashr, CRM Dashboard &amp; DevFinder</strong>
+            </p>
+          </div>
+
+          <div class="modal-section-block">
+            <h4 class="modal-section-heading">📞 Aloqa Ma'lumotlari</h4>
+            <p class="modal-paragraph">
+              Tel: <strong>+998 77 459 77 50</strong> • Telegram: <strong>@KhomidjonovH</strong><br>
+              Email: <strong>hasanboy.azizjonovich@gmail.com</strong> • Farg'ona, O'zbekiston
+            </p>
+          </div>
+        `,
+        primaryBtn: {
+          text: 'Yangilangan CV (hasanboy.pdf) yuklab olish',
+          url: 'hasanboy.pdf'
+        }
+      });
+    });
+  }
 });
