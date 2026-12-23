@@ -692,36 +692,128 @@ async def direct_chat_send(message: Message, state: FSMContext) -> None:
 
 
 # ============================================================
-# USER'S OWN ORDERS STATUS
+# USER'S OWN ORDERS STATUS (MODERN BLOCKQUOTE CARD UI)
 # ============================================================
+def _clean_cat_title(cat: str) -> str:
+    """Remove leading emoji from category to avoid double emojis."""
+    parts = cat.split(" ", 1)
+    if len(parts) == 2 and not parts[0][0].isalnum():
+        return parts[1].strip()
+    return cat.strip()
+
+
+def render_user_orders_view(user_id: int, filter_mode: str = "all") -> tuple[str, InlineKeyboardMarkup]:
+    all_orders = db.get_user_orders(user_id, limit=25)
+    total_cnt = len(all_orders)
+    done_cnt = sum(1 for o in all_orders if o["status"] == "done")
+    active_cnt = total_cnt - done_cnt
+
+    if filter_mode == "done":
+        shown = [o for o in all_orders if o["status"] == "done"][:8]
+        section_label = "✅ Bajarilgan buyurtmalaringiz"
+    elif filter_mode == "active":
+        shown = [o for o in all_orders if o["status"] != "done"][:8]
+        section_label = "⏳ Jarayondagi murojaatlaringiz"
+    else:
+        shown = all_orders[:8]
+        section_label = "📋 Barcha oxirgi murojaatlaringiz"
+
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=("• " if filter_mode == "all" else "") + f"📋 Barchasi ({total_cnt})",
+                    callback_data="myord:all",
+                ),
+                InlineKeyboardButton(
+                    text=("• " if filter_mode == "active" else "") + f"⏳ Jarayonda ({active_cnt})",
+                    callback_data="myord:active",
+                ),
+            ],
+            [
+                InlineKeyboardButton(
+                    text=("• " if filter_mode == "done" else "") + f"✅ Bajarilganlar ({done_cnt})",
+                    callback_data="myord:done",
+                ),
+                InlineKeyboardButton(text="🔄 Yangilash", callback_data=f"myord:{filter_mode}"),
+            ],
+            [InlineKeyboardButton(text="📝 Yangi taklif / buyurtma yuborish", callback_data="start_order_flow")],
+        ]
+    )
+
+    if not all_orders:
+        text = (
+            "📭 <b>Mening murojaatlarim</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "Sizda hali yuborilgan buyurtma yoki takliflar yo'q.\n\n"
+            "👇 Quyidagi tugma orqali birinchi murojaatingizni yuborishingiz mumkin:"
+        )
+        return text, kb
+
+    header = (
+        f"📬 <b>MENING MUROJAATLARIM</b>\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"📊 Jami: <b>{total_cnt}</b>  •  ⏳ Jarayonda: <b>{active_cnt}</b>  •  ✅ Bajarilgan: <b>{done_cnt}</b>\n"
+        f"<i>{section_label}</i>\n"
+    )
+
+    if not shown:
+        return header + "\n<i>Bu bo'limda hozircha murojaat yo'q.</i>", kb
+
+    status_ui = {
+        "unread": ("🟡", "KO'RIB CHIQILMOQDA"),
+        "pending": ("🔵", "JARAYONDA (KO'RILDI)"),
+        "done": ("✅", "BAJARILGAN"),
+    }
+
+    blocks = [header]
+    for o in shown:
+        icon, label = status_ui.get(o["status"], ("📌", o["status"].upper()))
+        cat_clean = _clean_cat_title(o["category"])
+        snippet = o["message"][:110] + ("..." if len(o["message"]) > 110 else "")
+        time_line = (
+            f"🏁 Yakunlangan: <code>{o['updated_at']}</code>"
+            if o["status"] == "done"
+            else f"🕒 Yuborilgan: <code>{o['created_at']}</code>"
+        )
+        reply_part = ""
+        if o["admin_reply"]:
+            rep_snip = o["admin_reply"][:110] + ("..." if len(o["admin_reply"]) > 110 else "")
+            reply_part = f"\n💬 <b>Hasanboy javobi:</b> <i>{html.escape(rep_snip)}</i>"
+
+        card = (
+            f"<blockquote>"
+            f"<b>#{o['id']}</b>  |  {icon} <b>{label}</b>\n"
+            f"📌 <b>{html.escape(cat_clean)}</b>\n"
+            f"📝 {html.escape(snippet)}"
+            f"{reply_part}\n"
+            f"{time_line}"
+            f"</blockquote>"
+        )
+        blocks.append(card)
+
+    return "\n".join(blocks), kb
+
+
 @router.message(Command("my"))
 @router.message(F.text == "📬 Mening murojaatlarim")
 async def show_my_orders(message: Message) -> None:
     db.upsert_user(message.from_user.id, message.from_user.full_name, message.from_user.username)
-    orders = db.get_user_orders(message.from_user.id, limit=10)
-    if not orders:
-        await message.answer(
-            "📭 Sizda hali yuborilgan murojaatlar yo'q.\n"
-            "Yangi taklif yoki buyurtma yuborish uchun <b>📝 Taklif / Buyurtma yuborish</b> tugmasini bosing.",
-            reply_markup=main_menu_kb(message.from_user.id),
-        )
-        return
+    text, kb = render_user_orders_view(message.from_user.id, "all")
+    await message.answer(text, reply_markup=kb)
 
-    status_map = {
-        "unread": "🆕 Yuborildi (Ko'rilmoqda)",
-        "pending": "⏳ Ko'rildi / Jarayonda",
-        "done": "✅ Bajarildi",
-    }
-    lines = ["📬 <b>Sizning oxirgi murojaatlaringiz:</b>\n"]
-    for o in orders:
-        snippet = o["message"][:70] + ("..." if len(o["message"]) > 70 else "")
-        reply_str = f"\n   ↳ 💬 <i>Javob: {html.escape(o['admin_reply'][:90])}</i>" if o["admin_reply"] else ""
-        lines.append(
-            f"• <b>#{o['id']}</b> [{status_map.get(o['status'], o['status'])}]\n"
-            f"  📂 {html.escape(o['category'])} | 🕒 {o['created_at']}\n"
-            f"  📝 {html.escape(snippet)}{reply_str}"
-        )
-    await message.answer("\n\n".join(lines), reply_markup=main_menu_kb(message.from_user.id))
+
+@router.callback_query(F.data.startswith("myord:"))
+async def cb_my_orders_filter(cb: CallbackQuery) -> None:
+    mode = cb.data.split(":", 1)[1]
+    if mode not in ("all", "active", "done"):
+        mode = "all"
+    text, kb = render_user_orders_view(cb.from_user.id, mode)
+    try:
+        await cb.message.edit_text(text, reply_markup=kb)
+    except Exception:
+        pass
+    await cb.answer("🔄 Yangilandi")
 
 
 # ============================================================
@@ -838,15 +930,30 @@ async def adm_mark_done(cb: CallbackQuery) -> None:
             format_order_card(order),
             reply_markup=order_action_kb(order_id, "done", uid, back_mode="active"),
         )
-        # Notify client that order is marked completed
+        # Notify client that order is marked completed with sleek card & direct view button
         try:
+            cat_clean = _clean_cat_title(order["category"])
+            snippet = order["message"][:120] + ("..." if len(order["message"]) > 120 else "")
+            done_kb = InlineKeyboardMarkup(
+                inline_keyboard=[
+                    [InlineKeyboardButton(text="✅ Bajarilgan buyurtmalarimni ko'rish", callback_data="myord:done")],
+                    [InlineKeyboardButton(text="📝 Yangi buyurtma yuborish", callback_data="start_order_flow")],
+                ]
+            )
             await cb.bot.send_message(
                 chat_id=order["user_id"],
                 text=(
-                    f"✅ <b>Murojaatingiz #{order_id} bajarilgan deb belgilandi!</b>\n"
-                    f"📂 Yo'nalish: {html.escape(order['category'])}\n\n"
-                    f"Hamkorlik uchun rahmat! Yana savol yoki yangi loyiha bo'lsa bemalol yozing 🚀"
+                    f"🎉 <b>BUYURTMANGIZ BAJARILDI!</b>\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n"
+                    f"<blockquote>"
+                    f"<b>#{order_id}</b>  |  ✅ <b>BAJARILGAN</b>\n"
+                    f"📌 <b>{html.escape(cat_clean)}</b>\n"
+                    f"📝 {html.escape(snippet)}\n"
+                    f"🏁 Yakunlangan: <code>{order['updated_at']}</code>"
+                    f"</blockquote>\n"
+                    f"Hamkorlik uchun katta rahmat! Yana loyiha yoki savol bo'lsa bemalol murojaat qiling 🚀"
                 ),
+                reply_markup=done_kb,
             )
         except Exception:
             pass
