@@ -237,6 +237,58 @@ def get_orders_by_filter(mode: str, limit: int = 20) -> list[sqlite3.Row]:
         ).fetchall()
 
 
+CATEGORY_BUCKETS = (
+    ("web", "🌐", "Veb-sayt"),
+    ("bot", "🤖", "Telegram bot"),
+    ("app", "📱", "Ilova / CRM"),
+    ("ads", "📢", "Reklama"),
+    ("collab", "🤝", "Hamkorlik"),
+    ("other", "💬", "Boshqa / Aloqa"),
+)
+
+
+def classify_category(cat_text: str) -> str:
+    low = (cat_text or "").lower()
+    if "bot" in low:
+        return "bot"
+    if "veb-sayt" in low or "sayt" in low or "landing" in low or "portfolio" in low:
+        return "web"
+    if "ilova" in low or "crm" in low or "full-stack" in low or "react" in low or "next.js" in low or "backend" in low:
+        return "app"
+    if "reklama" in low:
+        return "ads"
+    if "hamkorlik" in low or "ish taklifi" in low:
+        return "collab"
+    return "other"
+
+
+def get_category_counts(only_active: bool = True) -> dict[str, int]:
+    counts = {code: 0 for code, _, _ in CATEGORY_BUCKETS}
+    with get_conn() as conn:
+        if only_active:
+            rows = conn.execute("SELECT category FROM orders WHERE status != 'done'").fetchall()
+        else:
+            rows = conn.execute("SELECT category FROM orders").fetchall()
+    for r in rows:
+        bucket = classify_category(r["category"])
+        counts[bucket] = counts.get(bucket, 0) + 1
+    return counts
+
+
+def get_orders_by_category(bucket_code: str, include_done: bool = False, limit: int = 20) -> list[sqlite3.Row]:
+    with get_conn() as conn:
+        if include_done:
+            rows = conn.execute(
+                "SELECT * FROM orders WHERE status = 'done' ORDER BY updated_at DESC, id DESC"
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM orders WHERE status != 'done' ORDER BY CASE status WHEN 'unread' THEN 0 ELSE 1 END, id DESC"
+            ).fetchall()
+    matched = [r for r in rows if classify_category(r["category"]) == bucket_code]
+    return matched[:limit]
+
+
 def get_user_orders(user_id: int, limit: int = 10) -> list[sqlite3.Row]:
     with get_conn() as conn:
         return conn.execute(

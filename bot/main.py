@@ -188,7 +188,10 @@ def get_new_year_countdown() -> tuple[str, str]:
 def main_menu_kb(user_id: int) -> ReplyKeyboardMarkup:
     # Ega (Hasanboy) va tayinlangan adminlar uchun FAQAT admin tugmalari — mijoz tugmalari ko'rinmaydi!
     if is_any_admin(user_id):
-        rows = [[KeyboardButton(text="👑 Admin Panel")]]
+        top_row = [KeyboardButton(text="👑 Admin Panel")]
+        if has_perm(user_id, "can_view_orders"):
+            top_row.append(KeyboardButton(text="📂 Kategoriyalar"))
+        rows = [top_row]
         if has_perm(user_id, "can_view_orders"):
             rows.append([
                 KeyboardButton(text="🆕 O'qilmaganlar"),
@@ -283,11 +286,17 @@ def admin_panel_kb(user_id: int) -> InlineKeyboardMarkup:
     if has_perm(user_id, "can_view_orders"):
         rows.append([
             InlineKeyboardButton(
-                text=f"🆕 O'qilmaganlar ({stats['unread']})",
+                text=f"📂 Kategoriyalar bo'yicha ({stats['active']})",
+                callback_data="adm:cats",
+            )
+        ])
+        rows.append([
+            InlineKeyboardButton(
+                text=f"🆕 O'qilmagan ({stats['unread']})",
                 callback_data="adm:orders:unread",
             ),
             InlineKeyboardButton(
-                text=f"⏳ Qilinmaganlar ({stats['active']})",
+                text=f"⏳ Jarayonda ({stats['active']})",
                 callback_data="adm:orders:active",
             ),
         ])
@@ -326,7 +335,20 @@ def admin_panel_kb(user_id: int) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def order_action_kb(order_id: int, status: str, viewer_id: int, back_mode: Optional[str] = None) -> InlineKeyboardMarkup:
+def _bucket_meta(bucket_code: str) -> tuple[str, str]:
+    for code, icon, name in db.CATEGORY_BUCKETS:
+        if code == bucket_code:
+            return icon, name
+    return "💬", "Boshqa / Aloqa"
+
+
+def order_action_kb(
+    order_id: int,
+    status: str,
+    viewer_id: int,
+    back_mode: Optional[str] = None,
+    cat_bucket: Optional[str] = None,
+) -> InlineKeyboardMarkup:
     rows = []
     act_row = []
     if has_perm(viewer_id, "can_mark_done"):
@@ -342,8 +364,22 @@ def order_action_kb(order_id: int, status: str, viewer_id: int, back_mode: Optio
     if has_perm(viewer_id, "can_reply"):
         rows.append([InlineKeyboardButton(text="✉️ Mijozga javob yozish", callback_data=f"ord:reply:{order_id}")])
 
+    if cat_bucket and has_perm(viewer_id, "can_view_orders"):
+        icon, name = _bucket_meta(cat_bucket)
+        rows.append([
+            InlineKeyboardButton(
+                text=f"📂 Shu bo'lim: {icon} {name}",
+                callback_data=f"adm:cat:{cat_bucket}:active",
+            )
+        ])
+
     if back_mode:
-        rows.append([InlineKeyboardButton(text="⬅️ Ro'yxatga qaytish", callback_data=f"adm:orders:{back_mode}")])
+        if back_mode.startswith("cat_"):
+            # back_mode format: cat_<bucket>_<active|done>
+            _, b_code, b_state = back_mode.split("_", 2)
+            rows.append([InlineKeyboardButton(text="⬅️ Bo'limga qaytish", callback_data=f"adm:cat:{b_code}:{b_state}")])
+        else:
+            rows.append([InlineKeyboardButton(text="⬅️ Ro'yxatga qaytish", callback_data=f"adm:orders:{back_mode}")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -384,56 +420,73 @@ def _clean_cat_title(cat: str) -> str:
     return cat.strip()
 
 
-def format_order_card(order) -> str:
+def format_order_card(order, is_incoming: bool = False) -> str:
+    bucket = db.classify_category(order["category"])
+    cat_icon, cat_name = _bucket_meta(bucket)
+
     status_badges = {
-        "unread": "🆕 Yangi (O'qilmagan)",
-        "pending": "⏳ Jarayonda",
+        "unread": "🟡 Yangi (O'qilmagan)",
+        "pending": "🔵 Jarayonda",
         "done": "✅ Bajarilgan",
     }
     badge = status_badges.get(order["status"], order["status"])
     uname = f"@{order['username']}" if order["username"] else "username yo'q"
     contact_icons = {"phone": "📱 Telefon", "telegram": "✈️ Telegram", "email": "✉️ Email"}
     c_label = contact_icons.get(order["contact_type"], "📞 Aloqa")
-    cat_clean = _clean_cat_title(order["category"])
+    cat_detail = _clean_cat_title(order["category"])
 
+    title_prefix = "🔔 " if is_incoming else ""
     reply_block = ""
     if order["admin_reply"]:
         reply_block = (
-            f"\n\n💬 <b>Oxirgi javob:</b>\n"
-            f"<blockquote><i>{html.escape(order['admin_reply'])}</i></blockquote>"
+            f"\n\n<blockquote>💬 <b>Yuborilgan javob:</b>\n"
+            f"<i>{html.escape(order['admin_reply'])}</i></blockquote>"
         )
 
     return (
-        f"📌 <b>Murojaat #{order['id']}</b>  •  {badge}\n\n"
+        f"{title_prefix}{cat_icon} <b>{cat_name.upper()}</b>  •  <code>#{order['id']}</code>\n"
+        f"<i>{badge}</i>\n\n"
         f"<blockquote>"
-        f"📂 <b>Yo'nalish:</b> {html.escape(cat_clean)}\n"
+        f"📂 <b>Bo'lim:</b> {html.escape(cat_detail)}\n"
         f"👤 <b>Mijoz:</b> {html.escape(order['user_name'])} ({html.escape(uname)})\n"
-        f"🆔 <b>ID:</b> <code>{order['user_id']}</code>\n"
         f"{c_label}: <code>{html.escape(order['contact_value'])}</code>\n"
-        f"🕒 <b>Vaqt:</b> <code>{order['created_at']}</code>"
+        f"🕒 <b>Vaqt:</b> <code>{order['created_at']}</code>  •  🆔 <code>{order['user_id']}</code>"
         f"</blockquote>\n\n"
-        f"📝 <b>Xabar matni:</b>\n"
-        f"<blockquote>{html.escape(order['message'])}</blockquote>"
+        f"<blockquote>📝 <b>Buyurtma / Xabar:</b>\n\n"
+        f"{html.escape(order['message'])}</blockquote>"
         f"{reply_block}"
     )
 
 
 def format_admin_home_text(user_id: int) -> str:
     stats = db.get_stats()
+    cat_counts = db.get_category_counts(only_active=True)
     role_label = "👑 Ega (Super Admin)" if is_owner(user_id) else "🛡️ Tayinlangan Admin"
     _, ny_short = get_new_year_countdown()
+
+    cat_lines = []
+    for code, icon, name in db.CATEGORY_BUCKETS:
+        cnt = cat_counts.get(code, 0)
+        if cnt > 0:
+            cat_lines.append(f"• {icon} {name}: <b>{cnt}</b>")
+    cat_summary = (
+        "\n\n<blockquote>📂 <b>Aktiv buyurtmalar (bo'limlar):</b>\n\n" + "\n".join(cat_lines) + "</blockquote>"
+        if cat_lines
+        else ""
+    )
+
     return (
         f"👑 <b>Admin Panel — Hasanboy | Dev</b> 🎄\n"
         f"<i>{role_label}  •  ❄️ 2027: {ny_short}</i>\n\n"
         f"<blockquote>"
-        f"📊 <b>Umumiy ko'rsatkichlar:</b>\n\n"
+        f"📊 <b>Umumiy holat:</b>\n\n"
         f"• 👥 Foydalanuvchilar: <b>{stats['users']}</b>\n"
         f"• 🆕 O'qilmagan: <b>{stats['unread']}</b>\n"
         f"• ⏳ Jarayonda: <b>{stats['active']}</b>\n"
         f"• ✅ Bajarilgan (arxiv): <b>{stats['done']}</b>\n"
         f"• 🛡️ Adminlar: <b>{stats['admins']}</b>"
-        f"</blockquote>\n\n"
-        f"<i>💡 «Bajarildi» deb belgilangan buyurtmalar aktiv ro'yxatdan chiqib, arxivga o'tadi.</i>"
+        f"</blockquote>"
+        f"{cat_summary}"
     )
 
 
@@ -786,17 +839,18 @@ async def finalize_order_submission(
     except Exception:
         await target_msg.answer(confirm_text, reply_markup=main_menu_kb(user.id))
 
-    # Notify Hasanboy (Owner) + permitted Admins
+    # Notify Hasanboy (Owner) + permitted Admins with clean category-labeled card
     order = db.get_order(order_id)
     if order:
         bot = target_msg.bot
-        notif_text = "🔔 <b>Yangi murojaat keldi!</b>\n\n" + format_order_card(order)
+        bucket = db.classify_category(order["category"])
+        notif_text = format_order_card(order, is_incoming=True)
         for admin_id in get_notify_recipients():
             try:
                 await bot.send_message(
                     chat_id=admin_id,
                     text=notif_text,
-                    reply_markup=order_action_kb(order_id, order["status"], admin_id),
+                    reply_markup=order_action_kb(order_id, order["status"], admin_id, cat_bucket=bucket),
                 )
             except Exception as e:
                 logger.warning("Admin %s ga bildirishnoma yuborilmadi: %s", admin_id, e)
@@ -1165,6 +1219,122 @@ async def adm_quick_admins_reply(message: Message, state: FSMContext) -> None:
         f"<i>Huquqlarni sozlash yoki adminlikdan olish uchun adminni tanlang:</i>",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
     )
+
+
+def render_admin_categories_view() -> tuple[str, InlineKeyboardMarkup]:
+    cat_counts = db.get_category_counts(only_active=True)
+    stats = db.get_stats()
+
+    rows = []
+    buckets = db.CATEGORY_BUCKETS
+    for i in range(0, len(buckets), 2):
+        pair = buckets[i : i + 2]
+        rows.append([
+            InlineKeyboardButton(
+                text=f"{icon} {name} ({cat_counts.get(code, 0)})",
+                callback_data=f"adm:cat:{code}:active",
+            )
+            for code, icon, name in pair
+        ])
+    rows.append([
+        InlineKeyboardButton(text=f"📋 Barcha aktiv ({stats['active']})", callback_data="adm:orders:active"),
+        InlineKeyboardButton(text=f"✅ Arxiv ({stats['done']})", callback_data="adm:orders:done"),
+    ])
+    rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
+
+    text = (
+        f"📂 <b>Buyurtmalar — Kategoriyalar bo'yicha</b>\n\n"
+        f"<blockquote>Har bir yo'nalishdagi aktiv (bajarilmagan) murojaatlar alohida ajratilgan.\n"
+        f"Ko'rish uchun kerakli bo'limni tanlang:</blockquote>"
+    )
+    return text, InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+@router.message(F.text == "📂 Kategoriyalar")
+async def adm_quick_categories_reply(message: Message, state: FSMContext) -> None:
+    uid = message.from_user.id
+    if not is_any_admin(uid):
+        return
+    if not has_perm(uid, "can_view_orders"):
+        await message.answer("⛔ Sizda buyurtmalarni ko'rish huquqi cheklangan!", reply_markup=main_menu_kb(uid))
+        return
+    await state.clear()
+    text, kb = render_admin_categories_view()
+    await message.answer(text, reply_markup=kb)
+
+
+@router.callback_query(F.data == "adm:cats")
+async def adm_categories_cb(cb: CallbackQuery) -> None:
+    if not has_perm(cb.from_user.id, "can_view_orders"):
+        await cb.answer("⛔ Sizda buyurtmalarni ko'rish huquqi cheklangan!", show_alert=True)
+        return
+    text, kb = render_admin_categories_view()
+    try:
+        await cb.message.edit_text(text, reply_markup=kb)
+    except Exception:
+        pass
+    await cb.answer()
+
+
+@router.callback_query(F.data.startswith("adm:cat:"))
+async def adm_list_category_orders(cb: CallbackQuery) -> None:
+    uid = cb.from_user.id
+    if not has_perm(uid, "can_view_orders"):
+        await cb.answer("⛔ Sizda buyurtmalarni ko'rish huquqi cheklangan!", show_alert=True)
+        return
+
+    parts = cb.data.split(":")
+    b_code = parts[2]
+    b_state = parts[3] if len(parts) > 3 else "active"  # active | done
+    include_done = b_state == "done"
+    icon, name = _bucket_meta(b_code)
+
+    orders = db.get_orders_by_category(b_code, include_done=include_done, limit=20)
+    state_label = "✅ Bajarilgan (Arxiv)" if include_done else "⏳ Aktiv (Bajarilmagan)"
+
+    toggle_row = [
+        InlineKeyboardButton(
+            text=("• " if not include_done else "") + "⏳ Aktiv",
+            callback_data=f"adm:cat:{b_code}:active",
+        ),
+        InlineKeyboardButton(
+            text=("• " if include_done else "") + "✅ Arxiv",
+            callback_data=f"adm:cat:{b_code}:done",
+        ),
+    ]
+
+    kb_rows = [toggle_row]
+    for o in orders:
+        st_icon = "🟡" if o["status"] == "unread" else ("🔵" if o["status"] == "pending" else "✅")
+        short_name = (o["user_name"] or "Mijoz")[:18]
+        snippet = o["message"].replace("\n", " ")[:20]
+        kb_rows.append([
+            InlineKeyboardButton(
+                text=f"{st_icon} #{o['id']}  •  {short_name} — {snippet}",
+                callback_data=f"ord:view:{o['id']}:cat_{b_code}_{b_state}",
+            )
+        ])
+    kb_rows.append([
+        InlineKeyboardButton(text="⬅️ Kategoriyalar", callback_data="adm:cats"),
+        InlineKeyboardButton(text="👑 Panel", callback_data="adm:home"),
+    ])
+
+    if not orders:
+        text = (
+            f"{icon} <b>{name}</b>  •  <i>{state_label}</i>\n\n"
+            f"<blockquote>🎉 Bu bo'limda hozircha buyurtma yo'q.</blockquote>"
+        )
+    else:
+        text = (
+            f"{icon} <b>{name}</b>  •  <code>{len(orders)} ta</code>\n"
+            f"<i>{state_label} — batafsil ko'rish uchun tanlang:</i>"
+        )
+
+    try:
+        await cb.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows))
+    except Exception:
+        pass
+    await cb.answer()
 
 
 @router.callback_query(F.data == "adm:home")
