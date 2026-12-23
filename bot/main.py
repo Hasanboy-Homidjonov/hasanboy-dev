@@ -515,11 +515,7 @@ def render_new_year_card(first_name: str, wish: Optional[str] = None) -> tuple[s
     )
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="🎁 Bayram aksiyasi bilan buyurtma berish", callback_data="start_order_flow")],
-            [
-                InlineKeyboardButton(text="✨ Yana tilak olish", callback_data="ny:wish"),
-                InlineKeyboardButton(text="🔄 Taymerni yangilash", callback_data="ny:refresh"),
-            ],
+            [InlineKeyboardButton(text="🚀 Bayram aksiyasi bilan buyurtma berish", callback_data="start_order_flow")],
             [InlineKeyboardButton(text="📢 @hasanboy_dev kanali", url=CHANNEL_URL)],
         ]
     )
