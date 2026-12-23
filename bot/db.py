@@ -69,20 +69,21 @@ def init_db() -> None:
 # ---------------- USERS ----------------
 
 def upsert_user(user_id: int, full_name: str, username: Optional[str]) -> None:
+    """Har bir Telegram user_id bazada qat'iy 1 marta saqlanadi (100 marta /start bossa ham 1 ta hisoblanadi)."""
     ts = now_uz()
     uname = (username or "").lstrip("@")
     with get_conn() as conn:
-        cur = conn.execute("SELECT user_id FROM users WHERE user_id = ?", (user_id,))
-        if cur.fetchone():
-            conn.execute(
-                "UPDATE users SET full_name = ?, username = ?, last_active = ? WHERE user_id = ?",
-                (full_name or "Foydalanuvchi", uname, ts, user_id),
-            )
-        else:
-            conn.execute(
-                "INSERT INTO users (user_id, full_name, username, created_at, last_active) VALUES (?, ?, ?, ?, ?)",
-                (user_id, full_name or "Foydalanuvchi", uname, ts, ts),
-            )
+        conn.execute(
+            """
+            INSERT INTO users (user_id, full_name, username, created_at, last_active)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                full_name = excluded.full_name,
+                username = excluded.username,
+                last_active = excluded.last_active
+            """,
+            (user_id, full_name or "Foydalanuvchi", uname, ts, ts),
+        )
 
 
 def update_user_contact(user_id: int, contact_type: str, contact_value: str) -> None:
