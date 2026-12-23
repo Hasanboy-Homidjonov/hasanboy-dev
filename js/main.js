@@ -327,12 +327,12 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div class="contact-methods-grid">
-            <a href="https://t.me/KhomidjonovH" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
+            <a href="https://t.me/qoshiqlar_saqla_bot?start=contact" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
               <div class="contact-method-left">
-                <span class="contact-method-icon tg-sticker tg-anim-bot">✈️</span>
+                <span class="contact-method-icon tg-sticker tg-anim-bot">🤖</span>
                 <div class="contact-method-text">
-                  <strong>Telegram profilim</strong>
-                  <small>@KhomidjonovH • Doimiy Online</small>
+                  <strong>Rasmiy Bot (Admin Panel &amp; Buyurtmalar)</strong>
+                  <small>@qoshiqlar_saqla_bot • 24/7 Faol</small>
                 </div>
               </div>
               <span class="contact-method-arrow">↗</span>
@@ -375,41 +375,40 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
     } else {
-      // 2. MEHMONLAR UCHUN TOZA, TEZKOR VA XAVFSIZ ALOQA MODALI
-      // HECH QANDAY OCHIQ BOSIB KIRADIGAN TUGMA YO'Q - FAQAT HASANBOY BILAN BOG'LANISH YO'LLARI
+      // 2. MEHMONLAR UCHUN RASMIY BOT ORQALI ALOQA MODALI
       tgModalDynamicBody.innerHTML = `
         <div class="contact-methods-grid">
-          <!-- 1. TELEGRAM: TO'G'RI TELEGRAMGA KIRGIZIB YUBORADI -->
-          <a href="https://t.me/KhomidjonovH" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
+          <!-- 1. RASMIY BOT ORQALI TAKLIF / BUYURTMA -->
+          <a href="https://t.me/qoshiqlar_saqla_bot?start=order_web" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-tg">
             <div class="contact-method-left">
-              <span class="contact-method-icon tg-sticker tg-anim-bot">✈️</span>
+              <span class="contact-method-icon tg-sticker tg-anim-bot">🤖</span>
               <div class="contact-method-text">
-                <strong>Telegram orqali bog'lanish</strong>
-                <small>@KhomidjonovH • Doimiy Online</small>
+                <strong>Bot orqali taklif / buyurtma yuborish</strong>
+                <small>@qoshiqlar_saqla_bot • Darhol Hasanboyga yetkaziladi</small>
               </div>
             </div>
             <span class="contact-method-arrow">↗</span>
           </a>
 
-          <!-- 2. TELEFON: TO'G'RI QO'NG'IROQ QILISHGA KIRGIZIB YUBORADI -->
-          <a href="tel:+998774597750" class="contact-method-card contact-method-phone">
+          <!-- 2. BOT ORQALI RAQAM / TELEGRAM / EMAIL QOLDIRISH -->
+          <a href="https://t.me/qoshiqlar_saqla_bot?start=contact" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-phone">
             <div class="contact-method-left">
               <span class="contact-method-icon tg-sticker tg-anim-zap">📞</span>
               <div class="contact-method-text">
-                <strong>Qo'ng'iroq qilish</strong>
-                <small>+998 77 459 77 50</small>
+                <strong>Bog'lanish (Raqam / Email qoldirish)</strong>
+                <small>Bot orqali raqamingizni qoldiring — o'zimiz aloqaga chiqamiz</small>
               </div>
             </div>
             <span class="contact-method-arrow">↗</span>
           </a>
 
-          <!-- 3. EMAIL: TO'G'RI XAT YOZISHGA KIRGIZIB YUBORADI -->
-          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=hasanboy.azizjonovich@gmail.com" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-email">
+          <!-- 3. HAMKORLIK VA REKLAMA TAKLIFI -->
+          <a href="https://t.me/qoshiqlar_saqla_bot?start=collab" target="_blank" rel="noopener noreferrer" class="contact-method-card contact-method-email">
             <div class="contact-method-left">
-              <span class="contact-method-icon tg-sticker tg-anim-chart">✉️</span>
+              <span class="contact-method-icon tg-sticker tg-anim-chart">📢</span>
               <div class="contact-method-text">
-                <strong>Email orqali yozish</strong>
-                <small>hasanboy.azizjonovich@gmail.com</small>
+                <strong>Hamkorlik &amp; Reklama taklifi</strong>
+                <small>Hasanboy | Dev • @KhomidjonovH</small>
               </div>
             </div>
             <span class="contact-method-arrow">↗</span>
@@ -1434,8 +1433,8 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `,
         primaryBtn: {
-          text: "Telegram orqali bog'lanish",
-          url: "https://t.me/KhomidjonovH"
+          text: "Bot orqali bog'lanish (@qoshiqlar_saqla_bot)",
+          url: "https://t.me/qoshiqlar_saqla_bot?start=contact"
         }
       });
     });

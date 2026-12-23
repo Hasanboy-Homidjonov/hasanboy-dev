@@ -1,0 +1,13 @@
+# Secrets & environment variables (NEVER commit!)
+.env
+bot/.env
+*.env
+
+# SQLite databases & Python cache
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.venv/
+venv/
