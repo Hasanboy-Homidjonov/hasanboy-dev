@@ -186,6 +186,31 @@ def get_new_year_countdown() -> tuple[str, str]:
 # KEYBOARDS
 # ============================================================
 def main_menu_kb(user_id: int) -> ReplyKeyboardMarkup:
+    # Ega (Hasanboy) va tayinlangan adminlar uchun FAQAT admin tugmalari — mijoz tugmalari ko'rinmaydi!
+    if is_any_admin(user_id):
+        rows = [[KeyboardButton(text="👑 Admin Panel")]]
+        if has_perm(user_id, "can_view_orders"):
+            rows.append([
+                KeyboardButton(text="🆕 O'qilmaganlar"),
+                KeyboardButton(text="⏳ Qilinmaganlar"),
+            ])
+        msg_row = []
+        if has_perm(user_id, "can_broadcast"):
+            msg_row.append(KeyboardButton(text="📢 Hammaga xabar"))
+        if has_perm(user_id, "can_reply"):
+            msg_row.append(KeyboardButton(text="🎯 Aniq kishiga xabar"))
+        if msg_row:
+            rows.append(msg_row)
+        manage_row = []
+        if has_perm(user_id, "can_view_orders") or is_owner(user_id):
+            manage_row.append(KeyboardButton(text="👥 Foydalanuvchilar"))
+        if is_owner(user_id):
+            manage_row.append(KeyboardButton(text="🛡️ Adminlar"))
+        if manage_row:
+            rows.append(manage_row)
+        return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
+
+    # Oddiy foydalanuvchilar (mijozlar) uchun to'liq menyu
     rows = [
         [KeyboardButton(text="🚀 Taklif / Buyurtma yuborish")],
         [
@@ -198,8 +223,6 @@ def main_menu_kb(user_id: int) -> ReplyKeyboardMarkup:
         ],
         [KeyboardButton(text="🎄 Yangi Yil 2027 & Aksiya")],
     ]
-    if is_any_admin(user_id):
-        rows.append([KeyboardButton(text="👑 Admin Panel")])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
 
@@ -422,6 +445,18 @@ async def cmd_start(message: Message, command: CommandObject, state: FSMContext)
     await state.clear()
     user = message.from_user
     db.upsert_user(user.id, user.full_name, user.username)
+
+    # Ega va adminlar uchun /start to'g'ridan-to'g'ri Admin Panelni ochadi (mijoz menyusi chiqmaydi)
+    if is_any_admin(user.id):
+        await message.answer(
+            "👑 <b>Admin boshqaruv menyusi faol!</b>",
+            reply_markup=main_menu_kb(user.id),
+        )
+        await message.answer(
+            format_admin_home_text(user.id),
+            reply_markup=admin_panel_kb(user.id),
+        )
+        return
 
     payload = (command.args or "").strip().lower()
     if payload in DEEPLINK_CATEGORIES:
@@ -984,6 +1019,151 @@ async def open_admin_panel(message: Message, state: FSMContext) -> None:
     await message.answer(
         format_admin_home_text(message.from_user.id),
         reply_markup=admin_panel_kb(message.from_user.id),
+    )
+
+
+@router.message(F.text.in_({"🆕 O'qilmaganlar", "⏳ Qilinmaganlar"}))
+async def adm_quick_orders_reply(message: Message, state: FSMContext) -> None:
+    uid = message.from_user.id
+    if not is_any_admin(uid):
+        return
+    if not has_perm(uid, "can_view_orders"):
+        await message.answer("⛔ Sizda buyurtmalarni ko'rish huquqi cheklangan!", reply_markup=main_menu_kb(uid))
+        return
+    await state.clear()
+    mode = "unread" if message.text == "🆕 O'qilmaganlar" else "active"
+    orders = db.get_orders_by_filter(mode, limit=20)
+    title = "🆕 O'qilmagan (Yangi) buyurtmalar" if mode == "unread" else "⏳ Qilinmagan (Jarayondagi) buyurtmalar"
+    if not orders:
+        await message.answer(
+            f"<b>{title}</b>\n\n<blockquote>🎉 Hozircha bu bo'limda buyurtma yo'q.</blockquote>",
+            reply_markup=InlineKeyboardMarkup(
+                inline_keyboard=[[InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")]]
+            ),
+        )
+        return
+    kb_rows = []
+    for o in orders:
+        icon = "🆕" if o["status"] == "unread" else "⏳"
+        short_name = (o["user_name"] or "Mijoz")[:16]
+        short_cat = _clean_cat_title(o["category"])[:18]
+        kb_rows.append([
+            InlineKeyboardButton(
+                text=f"{icon} #{o['id']}  •  {short_name} — {short_cat}",
+                callback_data=f"ord:view:{o['id']}:{mode}",
+            )
+        ])
+    kb_rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
+    await message.answer(
+        f"<b>{title}</b>  •  <code>{len(orders)} ta</code>\n\n"
+        f"<i>Batafsil ko'rish, statusni o'zgartirish yoki javob yozish uchun birini tanlang:</i>",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows),
+    )
+
+
+@router.message(F.text == "📢 Hammaga xabar")
+async def adm_quick_broadcast_reply(message: Message, state: FSMContext) -> None:
+    uid = message.from_user.id
+    if not is_any_admin(uid):
+        return
+    if not has_perm(uid, "can_broadcast"):
+        await message.answer("⛔ Sizda hammaga xabar yuborish huquqi cheklangan!", reply_markup=main_menu_kb(uid))
+        return
+    await state.set_state(AdminStates.broadcast_message)
+    total = db.get_stats()["users"]
+    await message.answer(
+        f"📢 <b>Hammaga xabar yuborish</b>\n\n"
+        f"<blockquote>👥 Qabul qiluvchilar: <b>{total} nafar</b></blockquote>\n\n"
+        f"<i>Yubormoqchi bo'lgan xabaringizni kiriting (matn, rasm, video yoki fayl):</i>",
+        reply_markup=cancel_kb(),
+    )
+
+
+@router.message(F.text == "🎯 Aniq kishiga xabar")
+async def adm_quick_direct_reply(message: Message, state: FSMContext) -> None:
+    uid = message.from_user.id
+    if not is_any_admin(uid):
+        return
+    if not has_perm(uid, "can_reply"):
+        await message.answer("⛔ Sizda xabar yuborish huquqi cheklangan!", reply_markup=main_menu_kb(uid))
+        return
+    await state.set_state(AdminStates.direct_user_target)
+    users = db.get_all_users()[:10]
+    rows = []
+    for u in users:
+        tag = f"@{u['username']}" if u["username"] else str(u["user_id"])
+        rows.append([
+            InlineKeyboardButton(
+                text=f"👤 {u['full_name'][:18]} ({tag})",
+                callback_data=f"adm:pickuser:{u['user_id']}",
+            )
+        ])
+    rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
+    await message.answer(
+        "🎯 <b>Aniq foydalanuvchiga xabar</b>\n\n"
+        "Ro'yxatdan tanlang yoki foydalanuvchining <b>Telegram ID</b> yoxud <code>@username</code> ini yozib yuboring:",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+    )
+
+
+@router.message(F.text == "👥 Foydalanuvchilar")
+async def adm_quick_users_reply(message: Message, state: FSMContext) -> None:
+    uid = message.from_user.id
+    if not is_any_admin(uid):
+        return
+    if not (has_perm(uid, "can_view_orders") or is_owner(uid)):
+        await message.answer("⛔ Ruxsat yo'q!", reply_markup=main_menu_kb(uid))
+        return
+    await state.clear()
+    all_users = db.get_all_users()
+    chunk = all_users[:10]
+    user_rows = []
+    for i, u in enumerate(chunk, 1):
+        uname = f"@{u['username']}" if u["username"] else "username yo'q"
+        extra = f"  •  📱 {u['phone']}" if u["phone"] else (f"  •  ✉️ {u['email']}" if u["email"] else "")
+        user_rows.append(
+            f"<b>{i}. {html.escape(u['full_name'])}</b> ({html.escape(uname)})\n"
+            f"   🆔 <code>{u['user_id']}</code>{html.escape(extra)}"
+        )
+    body = "\n\n".join(user_rows) if user_rows else "<i>Hozircha foydalanuvchilar yo'q.</i>"
+    kb_rows = []
+    if len(all_users) > 10:
+        kb_rows.append([InlineKeyboardButton(text="Keyingi ➡️", callback_data="adm:users:1")])
+    kb_rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
+    await message.answer(
+        f"👥 <b>Foydalanuvchilar</b>  •  <code>Jami: {len(all_users)}</code>\n\n"
+        f"<blockquote>{body}</blockquote>",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows),
+    )
+
+
+@router.message(F.text == "🛡️ Adminlar")
+async def adm_quick_admins_reply(message: Message, state: FSMContext) -> None:
+    uid = message.from_user.id
+    if not is_owner(uid):
+        return
+    await state.clear()
+    admins = db.list_admins()
+    rows = [[InlineKeyboardButton(text="➕ Yangi admin qo'shish", callback_data="admp:add")]]
+    for a in admins:
+        uname = f"@{a['username']}" if a["username"] else str(a["user_id"])
+        active_perms = sum(int(a[k]) for k in db.VALID_PERMS)
+        rows.append([
+            InlineKeyboardButton(
+                text=f"🛡️ {a['full_name'][:16]} ({uname}) • {active_perms}/4 huquq",
+                callback_data=f"admp:edit:{a['user_id']}",
+            )
+        ])
+    rows.append([InlineKeyboardButton(text="⬅️ Admin Panel", callback_data="adm:home")])
+    await message.answer(
+        f"🛡️ <b>Adminlarni boshqarish</b>\n"
+        f"<i>Faqat bot egasi uchun</i>\n\n"
+        f"<blockquote>"
+        f"👑 <b>Asosiy Ega:</b> Hasanboy (<code>{OWNER_ID}</code>)\n"
+        f"🛡️ <b>Qo'shimcha adminlar:</b> {len(admins)} ta"
+        f"</blockquote>\n\n"
+        f"<i>Huquqlarni sozlash yoki adminlikdan olish uchun adminni tanlang:</i>",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
     )
 
 
@@ -1642,8 +1822,9 @@ USER_COMMANDS = [
     BotCommand(command="portfolio", description="🌐 Portfolio & Loyihalar"),
 ]
 
-ADMIN_COMMANDS = USER_COMMANDS + [
+ADMIN_COMMANDS = [
     BotCommand(command="admin", description="👑 Admin Panel"),
+    BotCommand(command="start", description="🔄 Admin Panelni yangilash"),
 ]
 
 
